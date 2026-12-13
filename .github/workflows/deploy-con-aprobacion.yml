@@ -1,0 +1,27 @@
+# Lección 7: despliegue MANUAL que necesita APROBACIÓN de una persona.
+name: Desplegar con aprobación
+
+on:
+  workflow_dispatch:      # solo a mano: Actions → "Desplegar con aprobación" → Run workflow
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  # JOB 1: se queda en pausa ("Waiting") hasta que un revisor lo apruebe.
+  # El environment "aprobacion" tiene la regla "Required reviewers" (Settings → Environments).
+  aprobar:
+    runs-on: ubuntu-latest
+    environment: aprobacion
+    steps:
+      - run: echo "Aprobado por un revisor. Ahora sí se compila y se publica."
+
+  # JOB 2: reutiliza el workflow normal (deploy.yml) para compilar y publicar.
+  # Compila "main" tal como esté EN EL MOMENTO de aprobar.
+  desplegar:
+    needs: aprobar
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: main

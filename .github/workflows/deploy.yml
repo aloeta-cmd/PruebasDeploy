@@ -11,6 +11,12 @@ on:
         description: "Lección 5 (rollback): tag, rama o commit a publicar. Vacío = el último de main."
         required: false
         default: ""
+  workflow_call:          # Lección 7: otro workflow puede "llamar" a este (reutilizable)
+    inputs:
+      ref:
+        type: string
+        required: false
+        default: ""
 
 # Permisos mínimos que necesita el token automático del workflow.
 permissions:
