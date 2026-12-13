@@ -1,4 +1,5 @@
 import './style.css'
+import { saludo } from './saludo.js' // ❌ Lección 6: este archivo NO existe
 
 // __BUILD_INFO__ lo reemplaza Vite al compilar (ver vite.config.js).
 const info = __BUILD_INFO__
