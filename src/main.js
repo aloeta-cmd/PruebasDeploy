@@ -1,8 +1,10 @@
 import './style.css'
 
-// __BUILD_TIME__ lo reemplaza Vite al compilar (ver vite.config.js).
+// __BUILD_INFO__ lo reemplaza Vite al compilar (ver vite.config.js).
+const info = __BUILD_INFO__
 document.querySelector('#info').innerHTML =
-  `Compilado por Vite el <code>${__BUILD_TIME__}</code> (UTC).`
+  `Versión <strong class="version">${info.version}</strong> · commit <code>${info.commit}</code>` +
+  ` · compilado <code>${info.fecha}</code> (UTC) · <a href="version.json">version.json</a>`
 
 let clics = 0
 const btn = document.querySelector('#btn')

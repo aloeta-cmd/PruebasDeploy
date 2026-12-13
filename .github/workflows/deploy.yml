@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Descargar el código del repo
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # Lección 4: historial completo + tags, para "git describe --tags"
 
       - name: Mostrar información del build (mira esto en los logs)
         run: |
