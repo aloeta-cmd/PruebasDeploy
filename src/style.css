@@ -1,5 +1,5 @@
 body { font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; color: #222; background: #fafafa; }
-.badge { display: inline-block; background: #8250df; color: #fff; padding: .2rem .6rem; border-radius: 1rem; font-size: .85rem; }
+.badge { display: inline-block; background: #0969da; color: #fff; padding: .2rem .6rem; border-radius: 1rem; font-size: .85rem; }
 code { background: #eee; padding: .1rem .3rem; border-radius: 4px; }
 button { font: inherit; padding: .3rem .8rem; cursor: pointer; }
 .version { background: #fff8c5; padding: .1rem .4rem; border-radius: 4px; }

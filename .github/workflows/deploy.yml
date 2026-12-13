@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]      # en cada push a main
   workflow_dispatch:      # y a mano, con el botón "Run workflow" en Actions
+    inputs:
+      ref:
+        description: "Lección 5 (rollback): tag, rama o commit a publicar. Vacío = el último de main."
+        required: false
+        default: ""
 
 # Permisos mínimos que necesita el token automático del workflow.
 permissions:
@@ -27,11 +32,16 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0   # Lección 4: historial completo + tags, para "git describe --tags"
+          # Lección 5: si al lanzarlo a mano se indicó un "ref" (p. ej. v0.1.0), se publica ese código.
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Mostrar información del build (mira esto en los logs)
+        env:
+          REF_PEDIDO: ${{ inputs.ref }}   # vía variable de entorno, nunca pegado en el script
         run: |
           echo "Commit:  $GITHUB_SHA"
           echo "Rama:    $GITHUB_REF_NAME"
+          echo "Código publicado: ${REF_PEDIDO:-el commit del push} -> $(git describe --tags --always)"
           echo "Lanzado por: $GITHUB_EVENT_NAME (usuario $GITHUB_ACTOR)"
           echo "Fecha UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
