@@ -14,4 +14,14 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "deps(actions)"
-  # npm se añadirá en la lección 3, cuando exista package.json (Vite).
+  # Lección 3: los paquetes de npm (Vite) de package.json.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      npm:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps(npm)"

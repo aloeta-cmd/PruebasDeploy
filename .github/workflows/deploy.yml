@@ -33,21 +33,32 @@ jobs:
           echo "Lanzado por: $GITHUB_EVENT_NAME (usuario $GITHUB_ACTOR)"
           echo "Fecha UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-      - name: Preparar la carpeta _site
+      # Lección 3: instalar Node.js (con caché de npm para ir más rápido).
+      - name: Instalar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Instalar dependencias (npm ci = exactamente lo de package-lock.json)
+        run: npm ci
+
+      - name: Compilar con Vite
+        run: npm run build
+
+      - name: Añadir build-info.txt y mostrar qué se va a publicar
         run: |
-          mkdir -p _site
-          cp index.html _site/
           # Un archivo generado DURANTE el build: no existe en el repo.
-          echo "commit=${GITHUB_SHA::7} fecha=$(date -u +%Y-%m-%dT%H:%M:%SZ) run=$GITHUB_RUN_NUMBER" > _site/build-info.txt
-          ls -la _site
+          echo "commit=${GITHUB_SHA::7} fecha=$(date -u +%Y-%m-%dT%H:%M:%SZ) run=$GITHUB_RUN_NUMBER" > dist/build-info.txt
+          ls -laR dist
 
       - name: Configurar Pages
         uses: actions/configure-pages@v6
 
-      - name: Subir _site como artefacto
+      - name: Subir dist/ como artefacto
         uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: dist
 
   # JOB 2: publicar el artefacto. Solo empieza si "build" salió bien.
   deploy:

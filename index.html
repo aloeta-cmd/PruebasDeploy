@@ -4,18 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PruebasDeploy</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; color: #222; background: #fafafa; }
-    .badge { display: inline-block; background: #2da44e; color: #fff; padding: .2rem .6rem; border-radius: 1rem; font-size: .85rem; }
-    code { background: #eee; padding: .1rem .3rem; border-radius: 4px; }
-  </style>
 </head>
 <body>
   <h1>Hola desde GitHub Pages 👋</h1>
-  <p><span class="badge">Lección 2</span> Despliegue con nuestro propio workflow de GitHub Actions</p>
-  <p>Ahora la publica <code>.github/workflows/deploy.yml</code>, con dos jobs:
-     <code>build</code> (prepara y sube un artefacto) y <code>deploy</code> (lo publica).</p>
-  <p>El build genera además <a href="build-info.txt"><code>build-info.txt</code></a>,
-     un archivo que no existe en el repo: lo crea GitHub Actions en cada despliegue.</p>
+  <p><span class="badge">Lección 3</span> Sitio con build (Vite)</p>
+  <p>Este HTML es una <em>plantilla</em>. GitHub Actions ejecuta <code>npm run build</code>,
+     Vite compila <code>src/</code> y publica la carpeta <code>dist/</code>.</p>
+  <p id="info">Cargando…</p>
+  <p><button id="btn">Clics: 0</button> ← esto lo maneja el JavaScript compilado</p>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
