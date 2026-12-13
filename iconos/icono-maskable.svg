@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Icono "maskable": fondo hasta el borde y dibujo dentro de la zona segura
+       (círculo central del 80 %), para que Android pueda recortarlo sin cortarlo. -->
+  <rect width="512" height="512" fill="#0969da"/>
+  <g transform="translate(256 256) scale(0.72) translate(-256 -260)">
+    <path d="M256 104 L392 252 H302 V352 H210 V252 H120 Z" fill="#ffffff"/>
+    <rect x="140" y="384" width="232" height="32" rx="16" fill="#ffffff"/>
+  </g>
+</svg>

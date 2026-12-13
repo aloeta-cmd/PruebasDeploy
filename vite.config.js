@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 
 // Pregunta algo a git; si falla (p. ej. sin historial), usa un valor por defecto.
 function git(args, porDefecto) {
@@ -29,6 +30,53 @@ const estado = {
   lanzadoPor: process.env.GITHUB_EVENT_NAME || 'local',
 }
 
+// Lección 14: nombre de la caché del service worker = versión + momento del build.
+// Ej.: "pruebasdeploy-v0.8.0-20261213T070512Z".
+const nombreCache = `pruebasdeploy-${info.version}-${info.fecha.replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')}`
+
+// Lección 14: genera manifest.webmanifest y sw.js con las rutas del "base" real.
+function pwa() {
+  let base = '/'
+  return {
+    name: 'pwa',
+    enforce: 'post',
+    configResolved(config) { base = config.base },
+    generateBundle(_opciones, bundle) {
+      // El MANIFEST le dice al navegador cómo instalar la web como una app.
+      const manifest = {
+        name: 'Curso de despliegues · PruebasDeploy',
+        short_name: 'Despliegues',
+        description: 'Curso práctico de despliegues con GitHub Pages y GitHub Actions.',
+        lang: 'es',
+        start_url: base,          // qué se abre al pulsar el icono
+        scope: base,              // qué rutas forman parte de la app
+        display: 'standalone',    // ventana propia, sin barra del navegador
+        background_color: '#fafaf9',
+        theme_color: '#0969da',
+        icons: [
+          { src: 'iconos/icono-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'iconos/icono-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'iconos/icono-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      }
+      this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: JSON.stringify(manifest, null, 2) + '\n' })
+
+      // El SERVICE WORKER: la plantilla pwa/sw.js con la caché y la lista de archivos.
+      const precache = [
+        './',
+        'manifest.webmanifest',
+        'iconos/icono.svg',
+        'iconos/icono-192.png',
+        ...Object.keys(bundle).filter((archivo) => archivo.startsWith('assets/')),
+      ]
+      const sw = readFileSync(new URL('./pwa/sw.js', import.meta.url), 'utf8')
+        .replace('__CACHE__', nombreCache)
+        .replace('__PRECACHE__', JSON.stringify(precache, null, 2))
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw })
+    },
+  }
+}
+
 export default defineConfig({
   // La web vive en https://aloeta-cmd.github.io/PruebasDeploy/
   base: '/PruebasDeploy/',
@@ -36,8 +84,10 @@ export default defineConfig({
     // Se "incrusta" en el JavaScript compilado.
     __BUILD_INFO__: JSON.stringify(info),
     __ESTADO__: JSON.stringify(estado),
+    __CACHE__: JSON.stringify(nombreCache),
   },
   plugins: [
+    pwa(),
     {
       // Genera dist/version.json con los mismos datos.
       name: 'version-json',

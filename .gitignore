@@ -5,3 +5,4 @@ dist/
 dist-lhci/
 lhci-informes/
 .lighthouseci/
+.pwa-test/

@@ -4,6 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Curso de despliegues</title>
+  <meta name="description" content="Curso práctico de despliegues con GitHub Pages y GitHub Actions, en español sencillo.">
+  <!-- Lección 14: PWA. Vite añade /PruebasDeploy/ a estas rutas al compilar (en el manifest, con la variable BASE_URL de Vite, porque se genera durante el build). -->
+  <link rel="manifest" href="%BASE_URL%manifest.webmanifest">
+  <meta name="theme-color" content="#0969da">
+  <link rel="icon" href="/iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png">
 </head>
 <body>
   <header class="cabecera">
@@ -36,6 +42,9 @@
         <li><strong>Ver un check de calidad en rojo (lección 12).</strong> El PR #2 empeora el contraste a propósito
           y Lighthouse lo bloquea, mientras el resto de checks siguen en verde. Ciérralo sin fusionar.
           <br><a href="https://github.com/aloeta-cmd/PruebasDeploy/pull/2">Ir al PR #2</a></li>
+        <li><strong>Instalar este curso como app (lección 14).</strong> En Chrome o Edge, pulsa el icono de instalar
+          de la barra de direcciones. En el móvil: Android → menú → <em>Instalar app</em>; iPhone (Safari) →
+          Compartir → <em>Añadir a pantalla de inicio</em>.</li>
       </ol>
     </section>
 
@@ -280,6 +289,37 @@
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/workflows/deploy.yml">Logs de Desplegar a Pages</a>
         </p>
       </article>
+      <article class="leccion" id="leccion-14">
+        <h3><span class="num">14</span> Web instalable (PWA) y caché versionada</h3>
+        <p>Una <strong>PWA</strong> es una web que se puede <em>instalar</em> como una app: tiene su icono, abre en su
+          propia ventana y funciona sin conexión. Este curso ya lo es.</p>
+        <p><strong>Qué hace falta para que algo sea instalable:</strong></p>
+        <ol>
+          <li><strong>HTTPS.</strong> GitHub Pages ya lo da.</li>
+          <li>Un <strong>manifest</strong> (<a href="manifest.webmanifest"><code>manifest.webmanifest</code></a>) con
+            nombre, <code>start_url</code>, <code>display: standalone</code> e iconos de 192 y 512 px. Además, uno
+            <em>maskable</em>: con el dibujo dentro de la zona central, para que Android lo recorte en círculo sin cortarlo.</li>
+          <li>Un <strong>service worker</strong> (<a href="sw.js"><code>sw.js</code></a>): un script que se pone en medio de
+            cada petición. Es lo que permite abrir la web <em>sin conexión</em>.</li>
+        </ol>
+        <p><strong>Cómo responde el service worker:</strong> el HTML y los <code>.json</code> van con <em>red primero</em>
+          (siempre lo último; la copia guardada solo sin conexión). El JS, el CSS y los iconos van con <em>caché primero</em>:
+          llevan hash en el nombre (lección 3), así que con el mismo nombre nunca cambian.</p>
+        <p class="clave"><strong>Caché versionada:</strong> el nombre de la caché lleva la versión de
+          <code>git describe</code> y el momento del build. La de esta página es <code id="cache-actual">…</code>.
+          En cada despliegue, <code>sw.js</code> cambia y el navegador instala la versión nueva en segundo plano. Entonces
+          aparece el aviso «Nueva versión disponible»; al pulsar <em>Actualizar</em>, la nueva se activa y
+          <strong>borra las cachés viejas</strong> (todas las <code>pruebasdeploy-…</code> que no sean la suya).</p>
+        <p><strong>Borrar una caché a mano:</strong> herramientas de desarrollo (F12) → <em>Application</em> →
+          <em>Cache storage</em> (clic derecho → <em>Delete</em>). Para borrarlo todo, incluido el service worker:
+          <em>Storage</em> → <em>Clear site data</em>. En el móvil, también se puede desinstalar la app y borrar los
+          datos del sitio.</p>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/pwa/sw.js">pwa/sw.js (plantilla)</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/vite.config.js">vite.config.js</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/releases/tag/v0.8.0">v0.8.0</a>
+        </p>
+      </article>
     </section>
 
     <section id="glosario">
@@ -328,6 +368,13 @@
         <dt>Secret</dt><dd>Un valor secreto guardado en GitHub. Nadie puede volver a verlo y en los logs sale como <code>***</code>.</dd>
         <dt>Secret de environment</dt><dd>Un secret que solo ven los jobs que despliegan en ese environment.</dd>
         <dt>secrets: inherit</dt><dd>Pasa los secrets del workflow que llama al workflow reutilizable.</dd>
+        <dt>PWA</dt><dd>«Aplicación web progresiva»: una web que se puede instalar, con icono, ventana propia y modo sin conexión.</dd>
+        <dt>Manifest</dt><dd>Un JSON (<code>manifest.webmanifest</code>) que dice el nombre, los iconos y cómo se abre la app instalada.</dd>
+        <dt>Icono maskable</dt><dd>Un icono con margen de seguridad, que el sistema puede recortar en círculo, gota, etc. sin cortar el dibujo.</dd>
+        <dt>Service worker</dt><dd>Un script que el navegador instala aparte y que decide si cada petición se responde desde la red o desde la caché.</dd>
+        <dt>Cache Storage</dt><dd>El almacén del navegador donde el service worker guarda copias de archivos, en cachés con nombre.</dd>
+        <dt>Red primero / caché primero</dt><dd>Dos estrategias: pedir a internet y usar la copia solo sin conexión, o usar la copia y pedir a internet solo si falta.</dd>
+        <dt>Caché versionada</dt><dd>Una caché cuyo nombre incluye la versión. Al llegar una versión nueva, las de nombre viejo se borran.</dd>
       </dl>
     </section>
   </main>
@@ -337,6 +384,13 @@
       <a href="https://github.com/aloeta-cmd/PruebasDeploy">código</a> ·
       <a href="version.json">version.json</a> · <a href="build-info.txt">build-info.txt</a></p>
   </footer>
+
+  <!-- Lección 14: aviso que aparece cuando el service worker detecta un despliegue nuevo. -->
+  <div id="aviso-version" class="aviso-version" role="status" hidden>
+    <span>🚀 Nueva versión disponible.</span>
+    <button id="btn-actualizar" type="button">Actualizar</button>
+    <button id="btn-cerrar-aviso" type="button" aria-label="Cerrar aviso">✕</button>
+  </div>
 
   <script type="module" src="/src/main.js"></script>
 </body>
