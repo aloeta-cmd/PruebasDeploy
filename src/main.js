@@ -1,5 +1,6 @@
 import './style.css'
 import { saludo } from './saludo.js' // ✅ Lección 6: ahora sí existe
+import { textoOrigen, textoClics } from './textos.js' // Lección 10
 
 // __BUILD_INFO__ lo reemplaza Vite al compilar (ver vite.config.js).
 const info = __BUILD_INFO__
@@ -11,15 +12,14 @@ let clics = 0
 const btn = document.querySelector('#btn')
 btn.addEventListener('click', () => {
   clics += 1
-  btn.textContent = `Clics: ${clics}`
+  btn.textContent = textoClics(clics)
 })
 
 document.querySelector('#saludo').textContent = saludo
 
 // Lección 9: estado del día (lo regenera el cron diario).
 const estado = __ESTADO__
-const origen = { schedule: 'el cron diario ⏰', push: 'un push', workflow_dispatch: 'un lanzamiento manual', local: 'una compilación local' }
 document.querySelector('#estado').innerHTML =
   `Hoy es <strong>${estado.diaSemana} ${estado.fecha}</strong>, día ${estado.diasDeCurso} del curso. ` +
-  `Esta página la generó <strong>${origen[estado.lanzadoPor] ?? estado.lanzadoPor}</strong>. ` +
+  `Esta página la generó <strong>${textoOrigen(estado.lanzadoPor)}</strong>. ` +
   `<a href="estado.json">estado.json</a>`

@@ -51,15 +51,12 @@ jobs:
           echo "Lanzado por: $GITHUB_EVENT_NAME (usuario $GITHUB_ACTOR)"
           echo "Fecha UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-      # Lección 3: instalar Node.js (con caché de npm para ir más rápido).
-      - name: Instalar Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: npm
-
-      - name: Instalar dependencias (npm ci = exactamente lo de package-lock.json)
-        run: npm ci
+      # Lección 3 → Lección 11: instalar Node.js + npm ci con nuestra acción compuesta.
+      # OJO: aquí NO se usa la ruta local (./.github/actions/...) porque en un rollback
+      # se descarga código viejo (p. ej. v0.1.0) que aún no tenía esa carpeta.
+      # Con "repo/ruta@main" GitHub la toma siempre de main, sin importar el checkout.
+      - name: Preparar Node.js (acción compuesta)
+        uses: aloeta-cmd/PruebasDeploy/.github/actions/preparar-node@main
 
       - name: Compilar con Vite
         run: npm run build

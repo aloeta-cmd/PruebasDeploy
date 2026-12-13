@@ -1,0 +1,26 @@
+# Lección 11: una ACCIÓN COMPUESTA. Agrupa pasos que se repetían en varios
+# workflows (instalar Node + npm ci) y se usa como un solo paso:
+#   - uses: ./.github/actions/preparar-node
+#     with:
+#       node-version: 24
+name: Preparar Node.js
+description: Instala Node.js (con caché de npm) y las dependencias exactas con npm ci.
+
+inputs:
+  node-version:
+    description: Versión de Node.js a instalar
+    required: false
+    default: "26"
+
+runs:
+  using: composite
+  steps:
+    - name: Instalar Node.js ${{ inputs.node-version }}
+      uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+
+    - name: Instalar dependencias (npm ci = exactamente lo de package-lock.json)
+      shell: bash          # en acciones compuestas, cada "run" debe decir su shell
+      run: npm ci
