@@ -1,0 +1,17 @@
+# Mini lección: Dependabot revisa cada semana si hay versiones nuevas
+# de lo que usamos y abre un Pull Request para actualizarlas.
+version: 2
+updates:
+  # Las acciones usadas en .github/workflows/ (checkout, deploy-pages, ...).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      # Todas las actualizaciones juntas en un solo PR, no uno por acción.
+      acciones:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps(actions)"
+  # npm se añadirá en la lección 3, cuando exista package.json (Vite).
