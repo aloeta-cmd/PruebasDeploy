@@ -1,0 +1,62 @@
+# Lección 2: nuestro propio workflow de despliegue a GitHub Pages.
+name: Desplegar a Pages
+
+# CUÁNDO se ejecuta:
+on:
+  push:
+    branches: [main]      # en cada push a main
+  workflow_dispatch:      # y a mano, con el botón "Run workflow" en Actions
+
+# Permisos mínimos que necesita el token automático del workflow.
+permissions:
+  contents: read          # leer el código
+  pages: write            # publicar en Pages
+  id-token: write         # demostrar a Pages que somos este repo
+
+# Si llegan dos pushes seguidos, no se pisan: uno espera al otro.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # JOB 1: preparar la web y empaquetarla como artefacto.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código del repo
+        uses: actions/checkout@v7
+
+      - name: Mostrar información del build (mira esto en los logs)
+        run: |
+          echo "Commit:  $GITHUB_SHA"
+          echo "Rama:    $GITHUB_REF_NAME"
+          echo "Lanzado por: $GITHUB_EVENT_NAME (usuario $GITHUB_ACTOR)"
+          echo "Fecha UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+      - name: Preparar la carpeta _site
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          # Un archivo generado DURANTE el build: no existe en el repo.
+          echo "commit=${GITHUB_SHA::7} fecha=$(date -u +%Y-%m-%dT%H:%M:%SZ) run=$GITHUB_RUN_NUMBER" > _site/build-info.txt
+          ls -la _site
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v6
+
+      - name: Subir _site como artefacto
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  # JOB 2: publicar el artefacto. Solo empieza si "build" salió bien.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

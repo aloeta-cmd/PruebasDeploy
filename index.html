@@ -12,9 +12,10 @@
 </head>
 <body>
   <h1>Hola desde GitHub Pages 👋</h1>
-  <p><span class="badge">Lección 1</span> Despliegue simple desde una rama</p>
-  <p>Este archivo <code>index.html</code> está en la rama <code>main</code>.
-     GitHub Pages lo sirve tal cual, sin compilar nada.</p>
-  <p>Cada vez que hago <code>git push</code> a <code>main</code>, GitHub vuelve a publicar la página automáticamente.</p>
+  <p><span class="badge">Lección 2</span> Despliegue con nuestro propio workflow de GitHub Actions</p>
+  <p>Ahora la publica <code>.github/workflows/deploy.yml</code>, con dos jobs:
+     <code>build</code> (prepara y sube un artefacto) y <code>deploy</code> (lo publica).</p>
+  <p>El build genera además <a href="build-info.txt"><code>build-info.txt</code></a>,
+     un archivo que no existe en el repo: lo crea GitHub Actions en cada despliegue.</p>
 </body>
 </html>
