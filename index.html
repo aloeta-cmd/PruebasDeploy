@@ -4,68 +4,196 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Curso de despliegues</title>
-  <meta name="description" content="Curso práctico de despliegues con GitHub Pages y GitHub Actions, en español sencillo.">
-  <!-- Lección 14: PWA. Vite añade /PruebasDeploy/ a estas rutas al compilar (en el manifest, con la variable BASE_URL de Vite, porque se genera durante el build). -->
+  <meta name="description" content="Curso práctico y gratuito de despliegues con GitHub Pages y GitHub Actions, en español sencillo: 15 lecciones con ejemplos reales, cuestionarios y glosario.">
+  <!-- PWA (lección 14). El manifest se genera durante el build; su ruta la completa Vite con la variable BASE_URL. -->
   <link rel="manifest" href="%BASE_URL%manifest.webmanifest">
   <meta name="theme-color" content="#0969da">
   <link rel="icon" href="/iconos/icono.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png">
 </head>
 <body>
-  <header class="cabecera">
-    <p class="eyebrow">PruebasDeploy · curso práctico</p>
-    <h1>Cómo se despliega una web con GitHub</h1>
-    <p class="lead">Esta misma página es el proyecto del curso: cada lección la cambió, la compiló y la publicó.
-      Repasa cada paso aquí y ábrelo en GitHub para verlo de verdad.</p>
-    <p class="version-linea" id="info">Cargando versión…</p>
-    <p class="estado" id="estado">Cargando estado del día…</p>
-    <nav class="saltos">
-      <a href="#lecciones">Lecciones</a>
-      <a href="#modulo-extra">Módulo extra</a>
-      <a href="#pendiente">Pendiente para ti</a>
-      <a href="#glosario">Glosario</a>
-      <a href="https://github.com/aloeta-cmd/PruebasDeploy">Repositorio</a>
-    </nav>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="barra">
+    <div class="barra-interior">
+      <a class="marca" href="#inicio">
+        <img src="/iconos/icono.svg" alt="" width="28" height="28">
+        <span>Curso de despliegues</span>
+      </a>
+      <div class="buscador" role="search">
+        <label for="buscar" class="sr-only">Buscar en las lecciones y el glosario</label>
+        <svg class="lupa" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><line x1="12.6" y1="12.6" x2="17" y2="17"/></svg>
+        <input id="buscar" type="search" placeholder="Buscar" autocomplete="off" spellcheck="false">
+        <kbd class="atajo" aria-hidden="true">/</kbd>
+      </div>
+      <div class="progreso-global">
+        <div class="barra-progreso" data-progreso-barra role="progressbar" aria-label="Progreso del curso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        <span class="progreso-texto" data-progreso-texto>0/16</span>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <section id="pendiente" class="aviso">
-      <h2>Pendiente para ti al volver</h2>
-      <ol>
-        <li><strong>Aprobar un despliegue (lección 7).</strong> Hay una ejecución en pausa esperando tu aprobación.
-          Ábrela, pulsa <em>Review deployments</em>, marca <code>aprobacion</code> y pulsa <em>Approve and deploy</em>.
-          Verás cómo continúa sola y publica.
-          <br><a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077687344">Ir a la ejecución en espera</a></li>
-        <li><strong>Mirar el Pull Request de demostración (lección 8)</strong>, su check verde y su vista previa descargable.
-          Después puedes cerrarlo sin fusionar.
-          <br><a href="https://github.com/aloeta-cmd/PruebasDeploy/pull/1">Ir al PR #1</a></li>
-        <li><strong>Ver un check de calidad en rojo (lección 12).</strong> El PR #2 empeora el contraste a propósito
-          y Lighthouse lo bloquea, mientras el resto de checks siguen en verde. Ciérralo sin fusionar.
-          <br><a href="https://github.com/aloeta-cmd/PruebasDeploy/pull/2">Ir al PR #2</a></li>
-        <li><strong>Instalar este curso como app (lección 14).</strong> En Chrome o Edge, pulsa el icono de instalar
-          de la barra de direcciones. En el móvil: Android → menú → <em>Instalar app</em>; iPhone (Safari) →
-          Compartir → <em>Añadir a pantalla de inicio</em>.</li>
-      </ol>
+  <main id="contenido">
+    <p id="resultado-busqueda" class="resultado-busqueda" role="status"></p>
+
+    <section class="hero" id="inicio">
+      <p class="eyebrow">Curso práctico · gratis · en español</p>
+      <h1>Aprende a desplegar una web con GitHub, <span class="resaltado">paso a paso</span>.</h1>
+      <p class="lead">Quince lecciones cortas con ejemplos reales: workflows, versiones, rollback, protecciones, calidad automática y
+        plantillas reutilizables. Esta página es el propio proyecto del curso: cada lección la cambió, la compiló y la publicó.</p>
+      <div class="cta">
+        <a class="boton boton-primario" href="#leccion-1">Empezar por la lección 1</a>
+        <a class="boton" href="#flujo">Ver cómo funciona</a>
+      </div>
+      <ul class="cifras">
+        <li><strong>15</strong><span>lecciones</span></li>
+        <li><strong>11</strong><span>versiones publicadas</span></li>
+        <li><strong>100</strong><span>en Lighthouse</span></li>
+        <li><strong>0 €</strong><span>de coste</span></li>
+      </ul>
+      <div class="meta-version">
+        <p class="version-linea" id="info">Cargando versión…</p>
+        <p class="estado" id="estado">Cargando estado del día…</p>
+      </div>
     </section>
 
-    <section id="lecciones">
-      <h2>Lecciones</h2>
+    <section class="flujo" id="flujo" aria-labelledby="t-flujo">
+      <p class="eyebrow">La idea en dos dibujos</p>
+      <h2 id="t-flujo">Cómo llega tu código a internet</h2>
+      <figure>
+<svg class="diagrama diagrama-h" viewBox="0 0 1064 300" role="img" aria-labelledby="flujo-t flujo-d">
+<title id="flujo-t">Del push a la web publicada</title><desc id="flujo-d">Haces git push a main. GitHub Actions ejecuta el job build: descarga el código, instala dependencias y compila con Vite. El resultado, dist/, se guarda como artefacto. El job deploy lo publica en el environment github-pages, y GitHub Pages lo sirve como tu web. Si el build falla, no se publica nada. Un rollback vuelve a publicar un tag antiguo.</desc>
+<defs><marker id="flujo-fh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-punta" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<rect class="d-caja" x="10" y="40" width="156" height="104" rx="14"/><text class="d-eti" x="88.0" y="64" text-anchor="middle">Tú</text><text class="d-tit" x="88.0" y="90" text-anchor="middle">git push</text><text class="d-sub" x="88.0" y="112" text-anchor="middle">a la rama main</text>
+<line class="d-flecha" x1="169" y1="92.0" x2="228" y2="92.0" marker-end="url(#flujo-fh)"/>
+<text class="d-flecha-eti" x="198.5" y="83.0" text-anchor="middle">dispara</text>
+<rect class="d-caja d-acento" x="232" y="40" width="156" height="104" rx="14"/><text class="d-eti" x="310.0" y="64" text-anchor="middle">GitHub Actions</text><text class="d-tit" x="310.0" y="90" text-anchor="middle">build</text><text class="d-sub" x="310.0" y="112" text-anchor="middle">checkout · npm ci</text><text class="d-sub" x="310.0" y="129" text-anchor="middle">vite build</text>
+<line class="d-flecha" x1="391" y1="92.0" x2="450" y2="92.0" marker-end="url(#flujo-fh)"/>
+<text class="d-flecha-eti" x="420.5" y="83.0" text-anchor="middle">sube</text>
+<rect class="d-caja" x="454" y="40" width="156" height="104" rx="14"/><text class="d-eti" x="532.0" y="64" text-anchor="middle">Artefacto</text><text class="d-tit" x="532.0" y="90" text-anchor="middle">dist/</text><text class="d-sub" x="532.0" y="112" text-anchor="middle">la web compilada,</text><text class="d-sub" x="532.0" y="129" text-anchor="middle">empaquetada</text>
+<line class="d-flecha" x1="613" y1="92.0" x2="672" y2="92.0" marker-end="url(#flujo-fh)"/>
+<text class="d-flecha-eti" x="642.5" y="83.0" text-anchor="middle">descarga</text>
+<rect class="d-caja d-acento" x="676" y="40" width="156" height="104" rx="14"/><text class="d-eti" x="754.0" y="64" text-anchor="middle">Environment</text><text class="d-tit" x="754.0" y="90" text-anchor="middle">deploy</text><text class="d-sub" x="754.0" y="112" text-anchor="middle">github-pages</text><text class="d-sub" x="754.0" y="129" text-anchor="middle">con sus reglas</text>
+<line class="d-flecha" x1="835" y1="92.0" x2="894" y2="92.0" marker-end="url(#flujo-fh)"/>
+<text class="d-flecha-eti" x="864.5" y="83.0" text-anchor="middle">publica</text>
+<rect class="d-caja" x="898" y="40" width="156" height="104" rx="14"/><text class="d-eti" x="976.0" y="64" text-anchor="middle">GitHub Pages</text><text class="d-tit" x="976.0" y="90" text-anchor="middle">Tu web</text><text class="d-sub" x="976.0" y="112" text-anchor="middle">HTTPS · CDN</text>
+<line class="d-flecha d-error" x1="310.0" y1="147" x2="310.0" y2="196" marker-end="url(#flujo-fh)"/>
+<rect class="d-nota d-error" x="232" y="200" width="378" height="44" rx="10"/>
+<text class="d-nota-txt" x="421.0" y="227" text-anchor="middle">¿build falla? No se publica nada (lección 6)</text>
+<line class="d-flecha d-info" x1="754.0" y1="147" x2="754.0" y2="196" marker-end="url(#flujo-fh)"/>
+<rect class="d-nota d-info" x="676" y="200" width="378" height="44" rx="10"/>
+<text class="d-nota-txt" x="865.0" y="227" text-anchor="middle">Rollback: publicar un tag antiguo (lección 5)</text>
+</svg>
+<svg class="diagrama diagrama-v" viewBox="0 0 340 864" role="img" aria-labelledby="flujo-tv flujo-dv">
+<title id="flujo-tv">Del push a la web publicada</title><desc id="flujo-dv">Haces git push a main. GitHub Actions ejecuta el job build: descarga el código, instala dependencias y compila con Vite. El resultado, dist/, se guarda como artefacto. El job deploy lo publica en el environment github-pages, y GitHub Pages lo sirve como tu web. Si el build falla, no se publica nada. Un rollback vuelve a publicar un tag antiguo.</desc>
+<defs><marker id="flujo-fv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-punta" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<rect class="d-caja" x="20" y="10" width="300" height="100" rx="14"/><text class="d-eti" x="170.0" y="34" text-anchor="middle">Tú</text><text class="d-tit" x="170.0" y="60" text-anchor="middle">git push</text><text class="d-sub" x="170.0" y="82" text-anchor="middle">a la rama main</text>
+<line class="d-flecha" x1="170" y1="113" x2="170" y2="152" marker-end="url(#flujo-fv)"/>
+<text class="d-flecha-eti" x="182" y="138.0">dispara</text>
+<rect class="d-caja d-acento" x="20" y="156" width="300" height="100" rx="14"/><text class="d-eti" x="170.0" y="180" text-anchor="middle">GitHub Actions</text><text class="d-tit" x="170.0" y="206" text-anchor="middle">build</text><text class="d-sub" x="170.0" y="228" text-anchor="middle">checkout · npm ci</text><text class="d-sub" x="170.0" y="245" text-anchor="middle">vite build</text>
+<line class="d-flecha" x1="170" y1="259" x2="170" y2="298" marker-end="url(#flujo-fv)"/>
+<text class="d-flecha-eti" x="182" y="284.0">sube</text>
+<rect class="d-caja" x="20" y="302" width="300" height="100" rx="14"/><text class="d-eti" x="170.0" y="326" text-anchor="middle">Artefacto</text><text class="d-tit" x="170.0" y="352" text-anchor="middle">dist/</text><text class="d-sub" x="170.0" y="374" text-anchor="middle">la web compilada,</text><text class="d-sub" x="170.0" y="391" text-anchor="middle">empaquetada</text>
+<line class="d-flecha" x1="170" y1="405" x2="170" y2="444" marker-end="url(#flujo-fv)"/>
+<text class="d-flecha-eti" x="182" y="430.0">descarga</text>
+<rect class="d-caja d-acento" x="20" y="448" width="300" height="100" rx="14"/><text class="d-eti" x="170.0" y="472" text-anchor="middle">Environment</text><text class="d-tit" x="170.0" y="498" text-anchor="middle">deploy</text><text class="d-sub" x="170.0" y="520" text-anchor="middle">github-pages</text><text class="d-sub" x="170.0" y="537" text-anchor="middle">con sus reglas</text>
+<line class="d-flecha" x1="170" y1="551" x2="170" y2="590" marker-end="url(#flujo-fv)"/>
+<text class="d-flecha-eti" x="182" y="576.0">publica</text>
+<rect class="d-caja" x="20" y="594" width="300" height="100" rx="14"/><text class="d-eti" x="170.0" y="618" text-anchor="middle">GitHub Pages</text><text class="d-tit" x="170.0" y="644" text-anchor="middle">Tu web</text><text class="d-sub" x="170.0" y="666" text-anchor="middle">HTTPS · CDN</text>
+<rect class="d-nota d-error" x="20" y="710" width="300" height="48" rx="10"/>
+<text class="d-nota-txt" x="170" y="739" text-anchor="middle">¿build falla? No se publica nada (lección 6)</text>
+<rect class="d-nota d-info" x="20" y="772" width="300" height="48" rx="10"/>
+<text class="d-nota-txt" x="170" y="801" text-anchor="middle">Rollback: publicar un tag antiguo (lección 5)</text>
+</svg>
+        <figcaption>Cada <code>git push</code> a <code>main</code> recorre este camino en unos 30 segundos.
+          Los cuadros azules son los dos jobs del workflow (lección 2).</figcaption>
+      </figure>
+      <figure>
+<svg class="diagrama diagrama-h" viewBox="0 0 1064 300" role="img" aria-labelledby="camino-t camino-d">
+<title id="camino-t">El camino de un cambio hasta producción</title><desc id="camino-d">Trabajas en una rama y abres un Pull Request. Se ejecutan los checks: pruebas en tres versiones de Node, Lighthouse, CodeQL y la vista previa. Si todo está en verde, se fusiona en main, se despliega y se publica una Release con su tag.</desc>
+<defs><marker id="camino-fh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-punta" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<rect class="d-caja" x="10" y="40" width="156" height="104" rx="14"/><text class="d-eti" x="88.0" y="64" text-anchor="middle">Tu cambio</text><text class="d-tit" x="88.0" y="90" text-anchor="middle">Rama</text><text class="d-sub" x="88.0" y="112" text-anchor="middle">demo-…</text>
+<line class="d-flecha" x1="169" y1="92.0" x2="228" y2="92.0" marker-end="url(#camino-fh)"/>
+<text class="d-flecha-eti" x="198.5" y="83.0" text-anchor="middle">abre</text>
+<rect class="d-caja" x="232" y="40" width="156" height="104" rx="14"/><text class="d-eti" x="310.0" y="64" text-anchor="middle">Revisión</text><text class="d-tit" x="310.0" y="90" text-anchor="middle">Pull Request</text><text class="d-sub" x="310.0" y="112" text-anchor="middle">propuesta de cambio</text>
+<line class="d-flecha" x1="391" y1="92.0" x2="450" y2="92.0" marker-end="url(#camino-fh)"/>
+<text class="d-flecha-eti" x="420.5" y="83.0" text-anchor="middle">ejecuta</text>
+<rect class="d-caja d-acento" x="454" y="40" width="156" height="104" rx="14"/><text class="d-eti" x="532.0" y="64" text-anchor="middle">Checks</text><text class="d-tit" x="532.0" y="90" text-anchor="middle">Todo en verde</text><text class="d-sub" x="532.0" y="112" text-anchor="middle">Pruebas ×3 · Lighthouse</text><text class="d-sub" x="532.0" y="129" text-anchor="middle">CodeQL · Vista previa</text>
+<line class="d-flecha" x1="613" y1="92.0" x2="672" y2="92.0" marker-end="url(#camino-fh)"/>
+<text class="d-flecha-eti" x="642.5" y="83.0" text-anchor="middle">aprueba</text>
+<rect class="d-caja" x="676" y="40" width="156" height="104" rx="14"/><text class="d-eti" x="754.0" y="64" text-anchor="middle">main</text><text class="d-tit" x="754.0" y="90" text-anchor="middle">Merge</text><text class="d-sub" x="754.0" y="112" text-anchor="middle">el cambio entra</text>
+<line class="d-flecha" x1="835" y1="92.0" x2="894" y2="92.0" marker-end="url(#camino-fh)"/>
+<text class="d-flecha-eti" x="864.5" y="83.0" text-anchor="middle">despliega</text>
+<rect class="d-caja d-acento" x="898" y="40" width="156" height="104" rx="14"/><text class="d-eti" x="976.0" y="64" text-anchor="middle">Producción</text><text class="d-tit" x="976.0" y="90" text-anchor="middle">Deploy</text><text class="d-sub" x="976.0" y="112" text-anchor="middle">y Release</text><text class="d-sub" x="976.0" y="129" text-anchor="middle">con su tag vX.Y.Z</text>
+<line class="d-flecha d-error" x1="532.0" y1="147" x2="532.0" y2="196" marker-end="url(#camino-fh)"/>
+<rect class="d-nota d-error" x="454" y="200" width="378" height="44" rx="10"/>
+<text class="d-nota-txt" x="643.0" y="227" text-anchor="middle">¿Algún check en rojo? El PR no entra (lección 12)</text>
+</svg>
+<svg class="diagrama diagrama-v" viewBox="0 0 340 802" role="img" aria-labelledby="camino-tv camino-dv">
+<title id="camino-tv">El camino de un cambio hasta producción</title><desc id="camino-dv">Trabajas en una rama y abres un Pull Request. Se ejecutan los checks: pruebas en tres versiones de Node, Lighthouse, CodeQL y la vista previa. Si todo está en verde, se fusiona en main, se despliega y se publica una Release con su tag.</desc>
+<defs><marker id="camino-fv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-punta" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<rect class="d-caja" x="20" y="10" width="300" height="100" rx="14"/><text class="d-eti" x="170.0" y="34" text-anchor="middle">Tu cambio</text><text class="d-tit" x="170.0" y="60" text-anchor="middle">Rama</text><text class="d-sub" x="170.0" y="82" text-anchor="middle">demo-…</text>
+<line class="d-flecha" x1="170" y1="113" x2="170" y2="152" marker-end="url(#camino-fv)"/>
+<text class="d-flecha-eti" x="182" y="138.0">abre</text>
+<rect class="d-caja" x="20" y="156" width="300" height="100" rx="14"/><text class="d-eti" x="170.0" y="180" text-anchor="middle">Revisión</text><text class="d-tit" x="170.0" y="206" text-anchor="middle">Pull Request</text><text class="d-sub" x="170.0" y="228" text-anchor="middle">propuesta de cambio</text>
+<line class="d-flecha" x1="170" y1="259" x2="170" y2="298" marker-end="url(#camino-fv)"/>
+<text class="d-flecha-eti" x="182" y="284.0">ejecuta</text>
+<rect class="d-caja d-acento" x="20" y="302" width="300" height="100" rx="14"/><text class="d-eti" x="170.0" y="326" text-anchor="middle">Checks</text><text class="d-tit" x="170.0" y="352" text-anchor="middle">Todo en verde</text><text class="d-sub" x="170.0" y="374" text-anchor="middle">Pruebas ×3 · Lighthouse</text><text class="d-sub" x="170.0" y="391" text-anchor="middle">CodeQL · Vista previa</text>
+<line class="d-flecha" x1="170" y1="405" x2="170" y2="444" marker-end="url(#camino-fv)"/>
+<text class="d-flecha-eti" x="182" y="430.0">aprueba</text>
+<rect class="d-caja" x="20" y="448" width="300" height="100" rx="14"/><text class="d-eti" x="170.0" y="472" text-anchor="middle">main</text><text class="d-tit" x="170.0" y="498" text-anchor="middle">Merge</text><text class="d-sub" x="170.0" y="520" text-anchor="middle">el cambio entra</text>
+<line class="d-flecha" x1="170" y1="551" x2="170" y2="590" marker-end="url(#camino-fv)"/>
+<text class="d-flecha-eti" x="182" y="576.0">despliega</text>
+<rect class="d-caja d-acento" x="20" y="594" width="300" height="100" rx="14"/><text class="d-eti" x="170.0" y="618" text-anchor="middle">Producción</text><text class="d-tit" x="170.0" y="644" text-anchor="middle">Deploy</text><text class="d-sub" x="170.0" y="666" text-anchor="middle">y Release</text><text class="d-sub" x="170.0" y="683" text-anchor="middle">con su tag vX.Y.Z</text>
+<rect class="d-nota d-error" x="20" y="710" width="300" height="48" rx="10"/>
+<text class="d-nota-txt" x="170" y="739" text-anchor="middle">¿Algún check en rojo? El PR no entra (lección 12)</text>
+</svg>
+        <figcaption>Con Pull Requests, cada cambio se comprueba <em>antes</em> de llegar a <code>main</code> (lecciones 8, 10 y 12).</figcaption>
+      </figure>
+    </section>
 
-      <article class="leccion">
-        <h3><span class="num">1</span> Despliegue simple desde una rama</h3>
+    <section class="modulo" id="modulo-1" aria-labelledby="t-modulo-1">
+      <div class="modulo-cabecera">
+        <p class="eyebrow">Módulo 1 · 9 lecciones</p>
+        <h2 id="t-modulo-1">Fundamentos</h2>
+        <p>De un HTML suelto a un despliegue con versiones, rollback, protecciones y revisión de cada PR.</p>
+        <p class="modulo-progreso" data-progreso-modulo></p>
+      </div>
+      
+      <details class="leccion" id="leccion-1" data-leccion="1">
+        <summary>
+          <span class="num" aria-hidden="true">1</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 1: </span>Despliegue simple desde una rama</h3>
+            <span class="resumen">GitHub Pages sirve los archivos de una rama, sin compilar nada.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p>GitHub Pages puede tomar los archivos de una rama (aquí <code>main</code>) y servirlos como web,
           tal cual, sin compilar nada. Subimos un <code>index.html</code> y GitHub lo publicó en
           <code>aloeta-cmd.github.io/PruebasDeploy</code>.</p>
         <p class="clave"><strong>Lo importante:</strong> aunque elegimos «desde una rama», por dentro GitHub ejecutó
           un workflow automático llamado <em>pages build and deployment</em>.</p>
+        <div class="quiz" data-leccion="1"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49071844834">Ese primer despliegue</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/settings/pages">Settings → Pages</a>
         </p>
-      </article>
-
-      <article class="leccion">
-        <h3><span class="num">2</span> Nuestro propio workflow de GitHub Actions</h3>
+        </div>
+      </details>
+      <details class="leccion" id="leccion-2" data-leccion="2">
+        <summary>
+          <span class="num" aria-hidden="true">2</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 2: </span>Nuestro propio workflow de GitHub Actions</h3>
+            <span class="resumen">Un workflow propio con dos jobs: build y deploy.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p>Escribimos <code>.github/workflows/deploy.yml</code>. Dice <em>cuándo</em> se ejecuta (en cada push a
           <code>main</code> o a mano) y <em>qué</em> hace, en dos jobs:</p>
         <ul>
@@ -74,41 +202,71 @@
         </ul>
         <p>En Settings → Pages cambiamos el origen a <em>GitHub Actions</em>. El build crea además
           <a href="build-info.txt"><code>build-info.txt</code></a>, un archivo que no existe en el repo.</p>
+        <div class="quiz" data-leccion="2"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49073327219">Primera ejecución propia</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/.github/workflows/deploy.yml">deploy.yml</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/deployments">Deployments</a>
         </p>
-      </article>
-
-      <article class="leccion extra">
-        <h3><span class="num">+</span> Mini lección: seguridad con Dependabot</h3>
+        </div>
+      </details>
+      <details class="leccion" id="leccion-seguridad" data-leccion="seguridad">
+        <summary>
+          <span class="num" aria-hidden="true">+</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección extra: </span>Mini lección: seguridad con Dependabot</h3>
+            <span class="resumen">Dependabot y protección contra secretos filtrados.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p><code>.github/dependabot.yml</code> revisa cada lunes si hay versiones nuevas de las acciones y de los
           paquetes de npm, y abre <strong>un solo Pull Request</strong> agrupado para actualizarlas.</p>
         <p><strong>Push protection:</strong> si intentas subir una clave o un token real, GitHub <em>rechaza el push</em>
           y te dice el archivo y la línea, antes de que el secreto llegue al repo.</p>
+        <div class="quiz" data-leccion="seguridad"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/security">Pestaña Security</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/network/updates">Revisiones de Dependabot</a>
         </p>
-      </article>
-
-      <article class="leccion">
-        <h3><span class="num">3</span> Sitio con build (Vite)</h3>
+        </div>
+      </details>
+      <details class="leccion" id="leccion-3" data-leccion="3">
+        <summary>
+          <span class="num" aria-hidden="true">3</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 3: </span>Sitio con build (Vite)</h3>
+            <span class="resumen">Compilar con Vite en GitHub Actions y publicar dist/.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p>Ahora el código fuente (<code>src/</code>) se <strong>compila</strong>. En Actions se instala Node.js,
           <code>npm ci</code> instala exactamente lo de <code>package-lock.json</code>, <code>npm run build</code>
           genera <code>dist/</code> y eso es lo que se publica.</p>
         <p>Los archivos compilados llevan un <em>hash</em> en el nombre (por ejemplo <code>index-9kfw6OOj.css</code>):
           si cambia el contenido, cambia el nombre, y el navegador nunca usa una copia vieja.</p>
         <p><button id="btn">Clics: 0</button> ← este botón lo maneja el JavaScript compilado.</p>
+        <div class="quiz" data-leccion="3"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49074836347">Primer build con Vite</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/vite.config.js">vite.config.js</a>
         </p>
-      </article>
-
-      <article class="leccion">
-        <h3><span class="num">4</span> Versiones: tags, Releases y version.json</h3>
+        </div>
+      </details>
+      <details class="leccion" id="leccion-4" data-leccion="4">
+        <summary>
+          <span class="num" aria-hidden="true">4</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 4: </span>Versiones: tags, Releases y version.json</h3>
+            <span class="resumen">Tags semver, Releases y version.json.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p>Un <strong>tag</strong> como <code>v0.1.0</code> es una etiqueta fija sobre un commit. Al compilar,
           <code>git describe --tags</code> lee el tag y la versión aparece arriba en esta página y en
           <a href="version.json"><code>version.json</code></a>, junto con el commit corto y la fecha UTC.</p>
@@ -116,14 +274,24 @@
           Cada versión tiene su <strong>Release</strong>: una página con notas sobre qué cambió.</p>
         <p class="clave"><strong>Semver:</strong> MAYOR.MENOR.PARCHE. Sube el PARCHE si arreglas algo, el MENOR si
           añades algo compatible y el MAYOR si rompes algo.</p>
+        <div class="quiz" data-leccion="4"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/releases">Todas las Releases</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/tags">Tags</a>
         </p>
-      </article>
-
-      <article class="leccion">
-        <h3><span class="num">5</span> Rollback: volver a una versión anterior</h3>
+        </div>
+      </details>
+      <details class="leccion" id="leccion-5" data-leccion="5">
+        <summary>
+          <span class="num" aria-hidden="true">5</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 5: </span>Rollback: volver a una versión anterior</h3>
+            <span class="resumen">Volver a publicar una versión anterior en un minuto.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p>Publicamos <code>v0.2.0</code> (insignia azul) y luego hicimos como que fallaba. Dos maneras de volver atrás:</p>
         <ol>
           <li><strong>Desplegar un tag:</strong> en Actions → <em>Desplegar a Pages</em> → <em>Run workflow</em>,
@@ -131,28 +299,51 @@
           <li><strong>Re-run:</strong> repetir una ejecución vieja vuelve a publicar exactamente ese commit.
             Así regresamos a v0.2.0.</li>
         </ol>
+        <p class="nota"><strong>Ojo con la caché de la CDN:</strong> GitHub Pages sirve los archivos con
+          <code>max-age=600</code>, así que durante unos minutos puedes ver la versión anterior aunque el despliegue
+          ya haya terminado. Para comprobar qué se publicó de verdad, mira el <em>artefacto</em> de la ejecución.</p>
+        <div class="quiz" data-leccion="5"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077238895">Rollback a v0.1.0</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077156534">Re-run de v0.2.0 (intento 2)</a>
         </p>
-      </article>
-
-      <article class="leccion">
-        <h3><span class="num">6</span> Fallos a propósito</h3>
+        </div>
+      </details>
+      <details class="leccion" id="leccion-6" data-leccion="6">
+        <summary>
+          <span class="num" aria-hidden="true">6</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 6: </span>Fallos a propósito</h3>
+            <span class="resumen">Un build roto nunca llega a publicarse.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p>Subimos a <code>main</code> un código que importaba <code>src/saludo.js</code>, un archivo que no existía.
           El job <code>build</code> se puso en <strong>rojo</strong> en el paso «Compilar con Vite», y el job
           <code>deploy</code> quedó <em>omitido</em>.</p>
         <p class="clave"><strong>Lo importante:</strong> la web siguió funcionando con la versión anterior.
           Un build roto nunca llega a publicarse. Lo arreglamos creando el archivo y publicamos <code>v0.2.1</code>.</p>
         <p class="nota">Mensaje que hoy sale de <code>src/saludo.js</code>: <span id="saludo"></span></p>
+        <div class="quiz" data-leccion="6"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077424886">Build roto (rojo)</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077494416">Arreglo (verde)</a>
         </p>
-      </article>
-
-      <article class="leccion">
-        <h3><span class="num">7</span> Entornos y protecciones</h3>
+        </div>
+      </details>
+      <details class="leccion" id="leccion-7" data-leccion="7">
+        <summary>
+          <span class="num" aria-hidden="true">7</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 7: </span>Entornos y protecciones</h3>
+            <span class="resumen">Ramas permitidas y aprobación manual antes de desplegar.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p>Un <strong>environment</strong> es un destino de despliegue con reglas propias.</p>
         <ul>
           <li><code>github-pages</code> solo acepta despliegues desde <code>main</code>. Lo probamos desde otra rama
@@ -161,15 +352,25 @@
             <em>Desplegar con aprobación</em> se queda en pausa hasta que alguien lo aprueba, y después reutiliza
             <code>deploy.yml</code> para publicar.</li>
         </ul>
+        <div class="quiz" data-leccion="7"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077651668">Rama rechazada</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077687344">Esperando tu aprobación</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/settings/environments">Settings → Environments</a>
         </p>
-      </article>
-
-      <article class="leccion">
-        <h3><span class="num">8</span> Vistas previas en Pull Requests (y Cloudflare Pages)</h3>
+        </div>
+      </details>
+      <details class="leccion" id="leccion-8" data-leccion="8">
+        <summary>
+          <span class="num" aria-hidden="true">8</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 8: </span>Vistas previas en Pull Requests (y Cloudflare Pages)</h3>
+            <span class="resumen">Comprobar cada Pull Request antes de que llegue a main.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p>En cada Pull Request, el workflow <em>Vista previa de PR</em> compila el cambio con permisos de solo lectura
           y guarda <code>dist/</code> como artefacto descargable. Si el build falla, el PR se pone en rojo
           <strong>antes</strong> de llegar a <code>main</code>.</p>
@@ -185,18 +386,33 @@
           </tbody>
         </table>
         </div>
+        <div class="quiz" data-leccion="8"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/pull/1">PR #1 de demostración</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077774376">Su check y su artefacto</a>
         </p>
-      </article>
+        </div>
+      </details>
     </section>
-
-    <section id="modulo-extra">
-      <h2>Módulo extra: automatización y calidad</h2>
-
-      <article class="leccion">
-        <h3><span class="num">9</span> Workflows programados (cron)</h3>
+    <section class="modulo" id="modulo-2" aria-labelledby="t-modulo-2">
+      <div class="modulo-cabecera">
+        <p class="eyebrow">Módulo 2 · 5 lecciones</p>
+        <h2 id="t-modulo-2">Automatización y calidad</h2>
+        <p>Que GitHub trabaje solo: tareas programadas, matrices, plantillas, calidad y secretos.</p>
+        <p class="modulo-progreso" data-progreso-modulo></p>
+      </div>
+      
+      <details class="leccion" id="leccion-9" data-leccion="9">
+        <summary>
+          <span class="num" aria-hidden="true">9</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 9: </span>Workflows programados (cron)</h3>
+            <span class="resumen">Un workflow que se ejecuta solo, una vez al día.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p>Un workflow puede ejecutarse a una hora fija, como un despertador. <em>Estado del día</em>
           (<code>cron: "17 6 * * *"</code>) recompila y publica el sitio <strong>una vez al día</strong>, a las 06:17 UTC.
           Así se actualizan el recuadro «Hoy es…» de arriba y <a href="estado.json"><code>estado.json</code></a>.</p>
@@ -204,29 +420,49 @@
           Se usa el minuto 17 porque a las horas en punto GitHub va saturado y retrasa los crons.</p>
         <p class="clave"><strong>Para desactivarlo:</strong> Actions → <em>Estado del día</em> → menú «···» →
           <em>Disable workflow</em>. Ojo: en repos públicos, GitHub desactiva solo los crons tras 60 días sin actividad.</p>
+        <div class="quiz" data-leccion="9"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/workflows/estado-del-dia.yml">Estado del día en Actions</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49078316104">Primera ejecución (manual)</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/releases/tag/v0.4.0">v0.4.0</a>
         </p>
-      </article>
-
-      <article class="leccion">
-        <h3><span class="num">10</span> Matriz de builds</h3>
+        </div>
+      </details>
+      <details class="leccion" id="leccion-10" data-leccion="10">
+        <summary>
+          <span class="num" aria-hidden="true">10</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 10: </span>Matriz de builds</h3>
+            <span class="resumen">Tests y build en Node 22, 24 y 26 a la vez.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p>Con <code>strategy.matrix</code>, el mismo job se ejecuta <strong>en paralelo</strong> una vez por cada valor.
           El workflow <em>Pruebas</em> corre los tests (<code>npm test</code>) y el build con Node 22, 24 y 26.</p>
         <p><strong>Qué significa cada check:</strong> <em>Pruebas / Node 22</em> en verde quiere decir que «con Node 22,
           el código pasa los tests y compila». Si solo falla uno, sabes que el problema es de esa versión.
           Con <code>fail-fast: false</code>, un fallo no cancela los demás.</p>
+        <div class="quiz" data-leccion="10"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49078458493">Matriz en verde (22/24/26)</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/.github/workflows/pruebas.yml">pruebas.yml</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/test/textos.test.js">Los tests</a>
         </p>
-      </article>
-
-      <article class="leccion">
-        <h3><span class="num">11</span> Workflows reutilizables y acciones compuestas</h3>
+        </div>
+      </details>
+      <details class="leccion" id="leccion-11" data-leccion="11">
+        <summary>
+          <span class="num" aria-hidden="true">11</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 11: </span>Workflows reutilizables y acciones compuestas</h3>
+            <span class="resumen">Workflows reutilizables y acciones compuestas.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p>Dos formas de no repetir lo mismo en varios workflows:</p>
         <ul>
           <li><strong>Workflow reutilizable</strong> (<code>workflow_call</code>): reutiliza <em>jobs enteros</em>.
@@ -238,15 +474,25 @@
           código descargado, y el rollback descarga tags viejos que no la tienen. Por eso <code>deploy.yml</code> la llama
           como <code>aloeta-cmd/PruebasDeploy/.github/actions/preparar-node@main</code>. Comprobado: el rollback a v0.1.0
           sigue funcionando.</p>
+        <div class="quiz" data-leccion="11"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/.github/actions/preparar-node/action.yml">action.yml</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49078504617">Rollback comprobado</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/releases/tag/v0.5.0">v0.5.0</a>
         </p>
-      </article>
-
-      <article class="leccion">
-        <h3><span class="num">12</span> Calidad automática en cada PR: Lighthouse CI y CodeQL</h3>
+        </div>
+      </details>
+      <details class="leccion" id="leccion-12" data-leccion="12">
+        <summary>
+          <span class="num" aria-hidden="true">12</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 12: </span>Calidad automática en cada PR: Lighthouse CI y CodeQL</h3>
+            <span class="resumen">Lighthouse CI con umbrales y análisis CodeQL.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p><strong>Lighthouse CI</strong> abre la página compilada en Chrome 3 veces y la puntúa. Según
           <code>lighthouserc.json</code>, el check <strong>falla</strong> si el rendimiento o la accesibilidad bajan
           de 90, o si hay texto con contraste insuficiente. Hoy la página saca 100 en ambos.</p>
@@ -254,16 +500,26 @@
           y los propios workflows en cada push y PR, y cada lunes. Resultado: 0 alertas.</p>
         <p class="clave"><strong>Demostración:</strong> el PR #2 añade texto gris claro. Solo el check
           <em>lighthouse</em> sale en rojo (<code>color-contrast</code>): el código funciona, pero no llega al mínimo de calidad.</p>
+        <div class="quiz" data-leccion="12"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49078892585">Lighthouse en rojo (PR #2)</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49078740868">Lighthouse en verde (main)</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/security/code-scanning">Code scanning</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/releases/tag/v0.6.0">v0.6.0</a>
         </p>
-      </article>
-
-      <article class="leccion">
-        <h3><span class="num">13</span> Secrets y variables</h3>
+        </div>
+      </details>
+      <details class="leccion" id="leccion-13" data-leccion="13">
+        <summary>
+          <span class="num" aria-hidden="true">13</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 13: </span>Secrets y variables</h3>
+            <span class="resumen">Configuración y secretos, de repo y de environment.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p>Se guardan en Settings → <em>Secrets and variables</em> → <em>Actions</em>, y los workflows los leen como
           <code>${{ secrets.NOMBRE }}</code> y <code>${{ vars.NOMBRE }}</code>.</p>
         <div class="tabla">
@@ -283,14 +539,34 @@
           <code>secrets: inherit</code>.</p>
         <p class="nota">Mensaje que viene de la variable <code>MENSAJE_BIENVENIDA</code>:
           <strong id="mensaje-variable"></strong></p>
+        <div class="quiz" data-leccion="13"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/settings/secrets/actions">Settings → Secrets and variables</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/settings/environments">Environments</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/workflows/deploy.yml">Logs de Desplegar a Pages</a>
         </p>
-      </article>
-      <article class="leccion" id="leccion-14">
-        <h3><span class="num">14</span> Web instalable (PWA) y caché versionada</h3>
+        </div>
+      </details>
+    </section>
+    <section class="modulo" id="modulo-3" aria-labelledby="t-modulo-3">
+      <div class="modulo-cabecera">
+        <p class="eyebrow">Módulo 3 · 2 lecciones</p>
+        <h2 id="t-modulo-3">Escala</h2>
+        <p>Del curso a una app instalable y a plantillas que cualquier repo puede usar.</p>
+        <p class="modulo-progreso" data-progreso-modulo></p>
+      </div>
+      
+      <details class="leccion" id="leccion-14" data-leccion="14">
+        <summary>
+          <span class="num" aria-hidden="true">14</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 14: </span>Web instalable (PWA) y caché versionada</h3>
+            <span class="resumen">El curso se instala como app y funciona sin conexión.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p>Una <strong>PWA</strong> es una web que se puede <em>instalar</em> como una app: tiene su icono, abre en su
           propia ventana y funciona sin conexión. Este curso ya lo es.</p>
         <p><strong>Qué hace falta para que algo sea instalable:</strong></p>
@@ -314,14 +590,25 @@
           <em>Cache storage</em> (clic derecho → <em>Delete</em>). Para borrarlo todo, incluido el service worker:
           <em>Storage</em> → <em>Clear site data</em>. En el móvil, también se puede desinstalar la app y borrar los
           datos del sitio.</p>
+        <div class="quiz" data-leccion="14"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/pwa/sw.js">pwa/sw.js (plantilla)</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/vite.config.js">vite.config.js</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/releases/tag/v0.8.0">v0.8.0</a>
         </p>
-      </article>
-      <article class="leccion" id="leccion-15">
-        <h3><span class="num">15</span> Escalar: plantillas versionadas para otros repos</h3>
+        </div>
+      </details>
+      <details class="leccion" id="leccion-15" data-leccion="15">
+        <summary>
+          <span class="num" aria-hidden="true">15</span>
+          <span class="leccion-cabeza">
+            <h3><span class="sr-only">Lección 15: </span>Escalar: plantillas versionadas para otros repos</h3>
+            <span class="resumen">Plantillas @v1 para desplegar otros repos en 5 líneas.</span>
+          </span>
+          <span class="estado-leccion"></span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </summary>
+        <div class="leccion-cuerpo">
         <p>Todo el pipeline del curso está ahora en <strong>piezas públicas</strong> que cualquier otro repo puede usar
           por su dirección, sin copiar nada:</p>
         <ul>
@@ -339,79 +626,113 @@ jobs:
           última versión compatible y se mueve con cada mejora. Si algún día un cambio rompe la forma de usarlas, sale
           <code>v2</code> y quien use <code>v1</code> no nota nada. El curso usa sus propias piezas: el despliegue normal y el
           cron diario las ponen a prueba cada día.</p>
+        <div class="quiz" data-leccion="15"></div>
         <p class="enlaces">
           <a href="https://github.com/aloeta-cmd/PruebasDeploy#piezas-reutilizables-v1">README: cómo usarlas</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/.github/workflows/pages.yml">pages.yml</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/.github/actions/despliegue-pages/action.yml">despliegue-pages</a>
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/releases/tag/v0.9.0">v0.9.0</a>
         </p>
-      </article>
+        </div>
+      </details>
     </section>
 
-    <section id="glosario">
-      <h2>Glosario</h2>
-      <dl>
-        <dt>Despliegue (deploy)</dt><dd>Publicar una versión del sitio para que la vea la gente.</dd>
-        <dt>GitHub Pages</dt><dd>El servicio de GitHub que aloja webs estáticas gratis desde un repo.</dd>
-        <dt>GitHub Actions</dt><dd>El sistema de GitHub que ejecuta tareas automáticas en sus servidores.</dd>
-        <dt>Workflow</dt><dd>Un archivo YAML en <code>.github/workflows/</code> que dice cuándo y qué ejecutar.</dd>
-        <dt>Disparador (trigger)</dt><dd>Lo que pone en marcha un workflow: <code>push</code>, <code>pull_request</code>, <code>workflow_dispatch</code>…</dd>
-        <dt>workflow_dispatch</dt><dd>Permite lanzar un workflow a mano con el botón <em>Run workflow</em>, con campos opcionales.</dd>
-        <dt>Workflow reutilizable</dt><dd>Un workflow con <code>workflow_call</code> que otros workflows pueden llamar, como una función.</dd>
-        <dt>Job</dt><dd>Un bloque de trabajo dentro de un workflow que corre en su propia máquina. Con <code>needs</code> espera a otro.</dd>
-        <dt>Step (paso)</dt><dd>Cada instrucción de un job: un comando (<code>run</code>) o una acción ya hecha (<code>uses</code>).</dd>
-        <dt>Runner</dt><dd>La máquina temporal (aquí Ubuntu) donde se ejecuta un job. Se borra al terminar.</dd>
-        <dt>Logs</dt><dd>El registro de lo que imprimió cada paso. Es lo primero que hay que mirar cuando algo sale en rojo.</dd>
-        <dt>Artefacto</dt><dd>Un paquete de archivos que guarda una ejecución, para pasarlo al siguiente job o descargarlo.</dd>
-        <dt>Build (compilación)</dt><dd>Transformar el código fuente en los archivos finales que se publican (aquí, <code>dist/</code>).</dd>
-        <dt>Hash en el nombre</dt><dd>Un código en el nombre del archivo que cambia si cambia el contenido, para que el navegador no use una copia vieja.</dd>
-        <dt>npm ci</dt><dd>Instala exactamente las versiones de <code>package-lock.json</code>: el mismo resultado en todas partes.</dd>
-        <dt>Environment</dt><dd>Un destino de despliegue con reglas: ramas permitidas, revisores obligatorios, esperas…</dd>
-        <dt>Deployment</dt><dd>El registro de cada publicación en un environment. Se ven en la sección <em>Deployments</em> del repo.</dd>
-        <dt>Concurrency</dt><dd>Hace que dos despliegues no corran a la vez: el segundo espera al primero.</dd>
-        <dt>Permisos (token)</dt><dd>Lo que puede hacer el workflow (<code>pages: write</code>…). Cuantos menos, más seguro.</dd>
-        <dt>Commit</dt><dd>Una «foto» guardada del código, con un identificador como <code>18387b8</code>.</dd>
-        <dt>Tag</dt><dd>Una etiqueta con nombre (<code>v0.1.0</code>) pegada a un commit concreto. No se mueve.</dd>
-        <dt>Semver</dt><dd>Versiones MAYOR.MENOR.PARCHE. Cada número indica qué tipo de cambio hubo.</dd>
-        <dt>Release</dt><dd>La página de GitHub de una versión (un tag), con notas sobre qué cambió.</dd>
-        <dt>Rollback</dt><dd>Volver a publicar una versión anterior cuando la nueva da problemas.</dd>
-        <dt>Re-run</dt><dd>Repetir una ejecución vieja. Usa el mismo commit que la primera vez.</dd>
-        <dt>Pull Request (PR)</dt><dd>Una propuesta de cambio desde otra rama, para revisarla antes de fusionarla en <code>main</code>.</dd>
-        <dt>Check</dt><dd>El resultado (verde o rojo) de un workflow que se muestra en un PR o en un commit.</dd>
-        <dt>Vista previa (preview)</dt><dd>Una copia del sitio con un cambio sin publicar, para verlo antes de aceptarlo.</dd>
-        <dt>Dependabot</dt><dd>El robot de GitHub que avisa de dependencias con fallos y abre PRs para actualizarlas.</dd>
-        <dt>Push protection</dt><dd>La barrera que bloquea un push si contiene algo que parece una contraseña o un token.</dd>
-        <dt>Cron / schedule</dt><dd>Un disparador por horario (<code>"17 6 * * *"</code> = cada día a las 06:17 UTC).</dd>
-        <dt>Matriz (matrix)</dt><dd>Ejecutar el mismo job varias veces en paralelo, cambiando un valor (aquí, la versión de Node).</dd>
-        <dt>fail-fast</dt><dd>Si está activado, un fallo en la matriz cancela el resto. Con <code>false</code> se ven todos los resultados.</dd>
-        <dt>Test</dt><dd>Código que comprueba que otro código hace lo que debe. Si falla, el check se pone en rojo.</dd>
-        <dt>Acción compuesta</dt><dd>Varios pasos empaquetados en un <code>action.yml</code> que se usan como uno solo.</dd>
-        <dt>Lighthouse</dt><dd>La herramienta de Chrome que puntúa una página de 0 a 100 en rendimiento, accesibilidad, etc.</dd>
-        <dt>Umbral</dt><dd>La nota mínima exigida. Si no se alcanza, el check falla.</dd>
-        <dt>Accesibilidad</dt><dd>Que cualquiera pueda usar la web, también con poca vista o con un lector de pantalla.</dd>
-        <dt>CodeQL / code scanning</dt><dd>El análisis de seguridad del código de GitHub. Sus alertas salen en Security → Code scanning.</dd>
-        <dt>Variable (vars)</dt><dd>Un valor de configuración no secreto guardado en GitHub y leído con <code>${{ vars.X }}</code>.</dd>
-        <dt>Secret</dt><dd>Un valor secreto guardado en GitHub. Nadie puede volver a verlo y en los logs sale como <code>***</code>.</dd>
-        <dt>Secret de environment</dt><dd>Un secret que solo ven los jobs que despliegan en ese environment.</dd>
-        <dt>secrets: inherit</dt><dd>Pasa los secrets del workflow que llama al workflow reutilizable.</dd>
-        <dt>PWA</dt><dd>«Aplicación web progresiva»: una web que se puede instalar, con icono, ventana propia y modo sin conexión.</dd>
-        <dt>Manifest</dt><dd>Un JSON (<code>manifest.webmanifest</code>) que dice el nombre, los iconos y cómo se abre la app instalada.</dd>
-        <dt>Icono maskable</dt><dd>Un icono con margen de seguridad, que el sistema puede recortar en círculo, gota, etc. sin cortar el dibujo.</dd>
-        <dt>Service worker</dt><dd>Un script que el navegador instala aparte y que decide si cada petición se responde desde la red o desde la caché.</dd>
-        <dt>Cache Storage</dt><dd>El almacén del navegador donde el service worker guarda copias de archivos, en cachés con nombre.</dd>
-        <dt>Red primero / caché primero</dt><dd>Dos estrategias: pedir a internet y usar la copia solo sin conexión, o usar la copia y pedir a internet solo si falta.</dd>
-        <dt>Versión mayor (v1)</dt><dd>Una etiqueta que se mueve a la última versión compatible. Un cambio que rompe algo pasa a v2.</dd>
-        <dt>Entradas (inputs)</dt><dd>Los parámetros que acepta un workflow reutilizable o una acción (<code>with:</code>), con valor por defecto.</dd>
-        <dt>Dogfooding</dt><dd>Usar tus propias herramientas: el curso se despliega con las mismas plantillas que ofrece a otros.</dd>
-        <dt>Caché versionada</dt><dd>Una caché cuyo nombre incluye la versión. Al llegar una versión nueva, las de nombre viejo se borran.</dd>
+    <section class="practicar" id="practicar" aria-labelledby="t-practicar">
+      <p class="eyebrow">En GitHub, con tus manos</p>
+      <h2 id="t-practicar">Para practicar</h2>
+      <ol>
+        <li><strong>Aprobar un despliegue (lección 7).</strong> Hay una ejecución en pausa esperando tu aprobación.
+          Ábrela, pulsa <em>Review deployments</em>, marca <code>aprobacion</code> y pulsa <em>Approve and deploy</em>.
+          Verás cómo continúa sola y publica.
+          <br><a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077687344">Ir a la ejecución en espera</a></li>
+        <li><strong>Mirar el Pull Request de demostración (lección 8)</strong>, su check verde y su vista previa descargable.
+          Después puedes cerrarlo sin fusionar.
+          <br><a href="https://github.com/aloeta-cmd/PruebasDeploy/pull/1">Ir al PR #1</a></li>
+        <li><strong>Ver un check de calidad en rojo (lección 12).</strong> El PR #2 empeora el contraste a propósito
+          y Lighthouse lo bloquea, mientras el resto de checks siguen en verde. Ciérralo sin fusionar.
+          <br><a href="https://github.com/aloeta-cmd/PruebasDeploy/pull/2">Ir al PR #2</a></li>
+        <li><strong>Instalar este curso como app (lección 14).</strong> En Chrome o Edge, pulsa el icono de instalar
+          de la barra de direcciones. En el móvil: Android → menú → <em>Instalar app</em>; iPhone (Safari) →
+          Compartir → <em>Añadir a pantalla de inicio</em>.</li>
+      </ol>
+    </section>
+
+    <section class="glosario" id="glosario" aria-labelledby="t-glosario">
+      <p class="eyebrow">55 términos</p>
+      <h2 id="t-glosario">Glosario</h2>
+      <dl class="glosario-grid">
+          <div class="termino"><dt>Accesibilidad</dt><dd>Que cualquiera pueda usar la web, también con poca vista o con un lector de pantalla.</dd></div>
+          <div class="termino"><dt>Acción compuesta</dt><dd>Varios pasos empaquetados en un <code>action.yml</code> que se usan como uno solo.</dd></div>
+          <div class="termino"><dt>Artefacto</dt><dd>Un paquete de archivos que guarda una ejecución, para pasarlo al siguiente job o descargarlo.</dd></div>
+          <div class="termino"><dt>Build (compilación)</dt><dd>Transformar el código fuente en los archivos finales que se publican (aquí, <code>dist/</code>).</dd></div>
+          <div class="termino"><dt>Cache Storage</dt><dd>El almacén del navegador donde el service worker guarda copias de archivos, en cachés con nombre.</dd></div>
+          <div class="termino"><dt>Caché versionada</dt><dd>Una caché cuyo nombre incluye la versión. Al llegar una versión nueva, las de nombre viejo se borran.</dd></div>
+          <div class="termino"><dt>CDN</dt><dd>Una red de servidores que guarda copias de tu web cerca de cada visitante. Pages las guarda hasta 10 minutos.</dd></div>
+          <div class="termino"><dt>Check</dt><dd>El resultado (verde o rojo) de un workflow que se muestra en un PR o en un commit.</dd></div>
+          <div class="termino"><dt>CodeQL / code scanning</dt><dd>El análisis de seguridad del código de GitHub. Sus alertas salen en Security → Code scanning.</dd></div>
+          <div class="termino"><dt>Commit</dt><dd>Una «foto» guardada del código, con un identificador como <code>18387b8</code>.</dd></div>
+          <div class="termino"><dt>Concurrency</dt><dd>Hace que dos despliegues no corran a la vez: el segundo espera al primero.</dd></div>
+          <div class="termino"><dt>Cron / schedule</dt><dd>Un disparador por horario (<code>"17 6 * * *"</code> = cada día a las 06:17 UTC).</dd></div>
+          <div class="termino"><dt>Dependabot</dt><dd>El robot de GitHub que avisa de dependencias con fallos y abre PRs para actualizarlas.</dd></div>
+          <div class="termino"><dt>Deployment</dt><dd>El registro de cada publicación en un environment. Se ven en la sección <em>Deployments</em> del repo.</dd></div>
+          <div class="termino"><dt>Despliegue (deploy)</dt><dd>Publicar una versión del sitio para que la vea la gente.</dd></div>
+          <div class="termino"><dt>Disparador (trigger)</dt><dd>Lo que pone en marcha un workflow: <code>push</code>, <code>pull_request</code>, <code>workflow_dispatch</code>…</dd></div>
+          <div class="termino"><dt>Dogfooding</dt><dd>Usar tus propias herramientas: el curso se despliega con las mismas plantillas que ofrece a otros.</dd></div>
+          <div class="termino"><dt>Entradas (inputs)</dt><dd>Los parámetros que acepta un workflow reutilizable o una acción (<code>with:</code>), con valor por defecto.</dd></div>
+          <div class="termino"><dt>Environment</dt><dd>Un destino de despliegue con reglas: ramas permitidas, revisores obligatorios, esperas…</dd></div>
+          <div class="termino"><dt>fail-fast</dt><dd>Si está activado, un fallo en la matriz cancela el resto. Con <code>false</code> se ven todos los resultados.</dd></div>
+          <div class="termino"><dt>GitHub Actions</dt><dd>El sistema de GitHub que ejecuta tareas automáticas en sus servidores.</dd></div>
+          <div class="termino"><dt>GitHub Pages</dt><dd>El servicio de GitHub que aloja webs estáticas gratis desde un repo.</dd></div>
+          <div class="termino"><dt>Hash en el nombre</dt><dd>Un código en el nombre del archivo que cambia si cambia el contenido, para que el navegador no use una copia vieja.</dd></div>
+          <div class="termino"><dt>Icono maskable</dt><dd>Un icono con margen de seguridad, que el sistema puede recortar en círculo, gota, etc. sin cortar el dibujo.</dd></div>
+          <div class="termino"><dt>Job</dt><dd>Un bloque de trabajo dentro de un workflow que corre en su propia máquina. Con <code>needs</code> espera a otro.</dd></div>
+          <div class="termino"><dt>Lighthouse</dt><dd>La herramienta de Chrome que puntúa una página de 0 a 100 en rendimiento, accesibilidad, etc.</dd></div>
+          <div class="termino"><dt>Logs</dt><dd>El registro de lo que imprimió cada paso. Es lo primero que hay que mirar cuando algo sale en rojo.</dd></div>
+          <div class="termino"><dt>Manifest</dt><dd>Un JSON (<code>manifest.webmanifest</code>) que dice el nombre, los iconos y cómo se abre la app instalada.</dd></div>
+          <div class="termino"><dt>Matriz (matrix)</dt><dd>Ejecutar el mismo job varias veces en paralelo, cambiando un valor (aquí, la versión de Node).</dd></div>
+          <div class="termino"><dt>Minicuestionario</dt><dd>Las dos preguntas al final de cada lección. Si las aciertas, la lección queda marcada como completada.</dd></div>
+          <div class="termino"><dt>npm ci</dt><dd>Instala exactamente las versiones de <code>package-lock.json</code>: el mismo resultado en todas partes.</dd></div>
+          <div class="termino"><dt>Permisos (token)</dt><dd>Lo que puede hacer el workflow (<code>pages: write</code>…). Cuantos menos, más seguro.</dd></div>
+          <div class="termino"><dt>Pull Request (PR)</dt><dd>Una propuesta de cambio desde otra rama, para revisarla antes de fusionarla en <code>main</code>.</dd></div>
+          <div class="termino"><dt>Push protection</dt><dd>La barrera que bloquea un push si contiene algo que parece una contraseña o un token.</dd></div>
+          <div class="termino"><dt>PWA</dt><dd>«Aplicación web progresiva»: una web que se puede instalar, con icono, ventana propia y modo sin conexión.</dd></div>
+          <div class="termino"><dt>Re-run</dt><dd>Repetir una ejecución vieja. Usa el mismo commit que la primera vez.</dd></div>
+          <div class="termino"><dt>Red primero / caché primero</dt><dd>Dos estrategias: pedir a internet y usar la copia solo sin conexión, o usar la copia y pedir a internet solo si falta.</dd></div>
+          <div class="termino"><dt>Release</dt><dd>La página de GitHub de una versión (un tag), con notas sobre qué cambió.</dd></div>
+          <div class="termino"><dt>Rollback</dt><dd>Volver a publicar una versión anterior cuando la nueva da problemas.</dd></div>
+          <div class="termino"><dt>Runner</dt><dd>La máquina temporal (aquí Ubuntu) donde se ejecuta un job. Se borra al terminar.</dd></div>
+          <div class="termino"><dt>Secret</dt><dd>Un valor secreto guardado en GitHub. Nadie puede volver a verlo y en los logs sale como <code>***</code>.</dd></div>
+          <div class="termino"><dt>Secret de environment</dt><dd>Un secret que solo ven los jobs que despliegan en ese environment.</dd></div>
+          <div class="termino"><dt>secrets: inherit</dt><dd>Pasa los secrets del workflow que llama al workflow reutilizable.</dd></div>
+          <div class="termino"><dt>Semver</dt><dd>Versiones MAYOR.MENOR.PARCHE. Cada número indica qué tipo de cambio hubo.</dd></div>
+          <div class="termino"><dt>Service worker</dt><dd>Un script que el navegador instala aparte y que decide si cada petición se responde desde la red o desde la caché.</dd></div>
+          <div class="termino"><dt>Step (paso)</dt><dd>Cada instrucción de un job: un comando (<code>run</code>) o una acción ya hecha (<code>uses</code>).</dd></div>
+          <div class="termino"><dt>Tag</dt><dd>Una etiqueta con nombre (<code>v0.1.0</code>) pegada a un commit concreto. No se mueve.</dd></div>
+          <div class="termino"><dt>Test</dt><dd>Código que comprueba que otro código hace lo que debe. Si falla, el check se pone en rojo.</dd></div>
+          <div class="termino"><dt>Umbral</dt><dd>La nota mínima exigida. Si no se alcanza, el check falla.</dd></div>
+          <div class="termino"><dt>Variable (vars)</dt><dd>Un valor de configuración no secreto guardado en GitHub y leído con <code>${{ vars.X }}</code>.</dd></div>
+          <div class="termino"><dt>Versión mayor (v1)</dt><dd>Una etiqueta que se mueve a la última versión compatible. Un cambio que rompe algo pasa a v2.</dd></div>
+          <div class="termino"><dt>Vista previa (preview)</dt><dd>Una copia del sitio con un cambio sin publicar, para verlo antes de aceptarlo.</dd></div>
+          <div class="termino"><dt>Workflow</dt><dd>Un archivo YAML en <code>.github/workflows/</code> que dice cuándo y qué ejecutar.</dd></div>
+          <div class="termino"><dt>Workflow reutilizable</dt><dd>Un workflow con <code>workflow_call</code> que otros workflows pueden llamar, como una función.</dd></div>
+          <div class="termino"><dt>workflow_dispatch</dt><dd>Permite lanzar un workflow a mano con el botón <em>Run workflow</em>, con campos opcionales.</dd></div>
       </dl>
     </section>
   </main>
 
   <footer class="pie">
-    <p>Hecho paso a paso con GitHub Pages + GitHub Actions ·
-      <a href="https://github.com/aloeta-cmd/PruebasDeploy">código</a> ·
-      <a href="version.json">version.json</a> · <a href="build-info.txt">build-info.txt</a></p>
+    <div class="pie-interior">
+      <p><strong>Curso de despliegues</strong> · hecho paso a paso con GitHub Pages y GitHub Actions, sin servicios de pago.</p>
+      <p class="pie-enlaces">
+        <a href="https://github.com/aloeta-cmd/PruebasDeploy">Código</a>
+        <a href="https://github.com/aloeta-cmd/PruebasDeploy/releases">Releases</a>
+        <a href="https://github.com/aloeta-cmd/PruebasDeploy#piezas-reutilizables-v1">Plantillas @v1</a>
+        <a href="version.json">version.json</a>
+        <a href="build-info.txt">build-info.txt</a>
+      </p>
+      <p><button id="borrar-progreso" type="button" class="boton boton-pequeno">Borrar mi progreso</button>
+        <span class="nota">Tu progreso solo se guarda en este navegador.</span></p>
+    </div>
   </footer>
 
   <!-- Lección 14: aviso que aparece cuando el service worker detecta un despliegue nuevo. -->

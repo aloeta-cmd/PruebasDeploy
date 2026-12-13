@@ -1,6 +1,7 @@
 import './style.css'
 import { saludo } from './saludo.js' // ✅ Lección 6: ahora sí existe
 import { textoOrigen, textoClics } from './textos.js' // Lección 10
+import './curso.js' // v1.0.0: buscador, minicuestionarios y progreso
 
 // __BUILD_INFO__ lo reemplaza Vite al compilar (ver vite.config.js).
 const info = __BUILD_INFO__
