@@ -1,5 +1,5 @@
 import './style.css'
-import { saludo } from './saludo.js' // ❌ Lección 6: este archivo NO existe
+import { saludo } from './saludo.js' // ✅ Lección 6: ahora sí existe
 
 // __BUILD_INFO__ lo reemplaza Vite al compilar (ver vite.config.js).
 const info = __BUILD_INFO__
@@ -13,3 +13,5 @@ btn.addEventListener('click', () => {
   clics += 1
   btn.textContent = `Clics: ${clics}`
 })
+
+document.querySelector('#saludo').textContent = saludo
