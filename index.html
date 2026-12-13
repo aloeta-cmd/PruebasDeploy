@@ -15,6 +15,7 @@
     <p class="estado" id="estado">Cargando estado del día…</p>
     <nav class="saltos">
       <a href="#lecciones">Lecciones</a>
+      <a href="#modulo-extra">Módulo extra</a>
       <a href="#pendiente">Pendiente para ti</a>
       <a href="#glosario">Glosario</a>
       <a href="https://github.com/aloeta-cmd/PruebasDeploy">Repositorio</a>
@@ -32,6 +33,9 @@
         <li><strong>Mirar el Pull Request de demostración (lección 8)</strong>, su check verde y su vista previa descargable.
           Después puedes cerrarlo sin fusionar.
           <br><a href="https://github.com/aloeta-cmd/PruebasDeploy/pull/1">Ir al PR #1</a></li>
+        <li><strong>Ver un check de calidad en rojo (lección 12).</strong> El PR #2 empeora el contraste a propósito
+          y Lighthouse lo bloquea, mientras el resto de checks siguen en verde. Ciérralo sin fusionar.
+          <br><a href="https://github.com/aloeta-cmd/PruebasDeploy/pull/2">Ir al PR #2</a></li>
       </ol>
     </section>
 
@@ -179,6 +183,105 @@
       </article>
     </section>
 
+    <section id="modulo-extra">
+      <h2>Módulo extra: automatización y calidad</h2>
+
+      <article class="leccion">
+        <h3><span class="num">9</span> Workflows programados (cron)</h3>
+        <p>Un workflow puede ejecutarse a una hora fija, como un despertador. <em>Estado del día</em>
+          (<code>cron: "17 6 * * *"</code>) recompila y publica el sitio <strong>una vez al día</strong>, a las 06:17 UTC.
+          Así se actualizan el recuadro «Hoy es…» de arriba y <a href="estado.json"><code>estado.json</code></a>.</p>
+        <p>Las cinco posiciones del cron son: minuto, hora, día del mes, mes y día de la semana, siempre en hora UTC.
+          Se usa el minuto 17 porque a las horas en punto GitHub va saturado y retrasa los crons.</p>
+        <p class="clave"><strong>Para desactivarlo:</strong> Actions → <em>Estado del día</em> → menú «···» →
+          <em>Disable workflow</em>. Ojo: en repos públicos, GitHub desactiva solo los crons tras 60 días sin actividad.</p>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/workflows/estado-del-dia.yml">Estado del día en Actions</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49078316104">Primera ejecución (manual)</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/releases/tag/v0.4.0">v0.4.0</a>
+        </p>
+      </article>
+
+      <article class="leccion">
+        <h3><span class="num">10</span> Matriz de builds</h3>
+        <p>Con <code>strategy.matrix</code>, el mismo job se ejecuta <strong>en paralelo</strong> una vez por cada valor.
+          El workflow <em>Pruebas</em> corre los tests (<code>npm test</code>) y el build con Node 22, 24 y 26.</p>
+        <p><strong>Qué significa cada check:</strong> <em>Pruebas / Node 22</em> en verde quiere decir que «con Node 22,
+          el código pasa los tests y compila». Si solo falla uno, sabes que el problema es de esa versión.
+          Con <code>fail-fast: false</code>, un fallo no cancela los demás.</p>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49078458493">Matriz en verde (22/24/26)</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/.github/workflows/pruebas.yml">pruebas.yml</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/test/textos.test.js">Los tests</a>
+        </p>
+      </article>
+
+      <article class="leccion">
+        <h3><span class="num">11</span> Workflows reutilizables y acciones compuestas</h3>
+        <p>Dos formas de no repetir lo mismo en varios workflows:</p>
+        <ul>
+          <li><strong>Workflow reutilizable</strong> (<code>workflow_call</code>): reutiliza <em>jobs enteros</em>.
+            <em>Estado del día</em> y <em>Desplegar con aprobación</em> llaman a <code>deploy.yml</code>.</li>
+          <li><strong>Acción compuesta</strong> (<code>.github/actions/preparar-node</code>): reutiliza <em>pasos</em>
+            dentro de un job, aquí «instalar Node + <code>npm ci</code>». La usan cuatro workflows.</li>
+        </ul>
+        <p class="clave"><strong>Trampa encontrada:</strong> la ruta local <code>./.github/actions/…</code> depende del
+          código descargado, y el rollback descarga tags viejos que no la tienen. Por eso <code>deploy.yml</code> la llama
+          como <code>aloeta-cmd/PruebasDeploy/.github/actions/preparar-node@main</code>. Comprobado: el rollback a v0.1.0
+          sigue funcionando.</p>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/.github/actions/preparar-node/action.yml">action.yml</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49078504617">Rollback comprobado</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/releases/tag/v0.5.0">v0.5.0</a>
+        </p>
+      </article>
+
+      <article class="leccion">
+        <h3><span class="num">12</span> Calidad automática en cada PR: Lighthouse CI y CodeQL</h3>
+        <p><strong>Lighthouse CI</strong> abre la página compilada en Chrome 3 veces y la puntúa. Según
+          <code>lighthouserc.json</code>, el check <strong>falla</strong> si el rendimiento o la accesibilidad bajan
+          de 90, o si hay texto con contraste insuficiente. Hoy la página saca 100 en ambos.</p>
+        <p><strong>CodeQL</strong> es el analizador de seguridad de GitHub, gratis en repos públicos. Revisa el JavaScript
+          y los propios workflows en cada push y PR, y cada lunes. Resultado: 0 alertas.</p>
+        <p class="clave"><strong>Demostración:</strong> el PR #2 añade texto gris claro. Solo el check
+          <em>lighthouse</em> sale en rojo (<code>color-contrast</code>): el código funciona, pero no llega al mínimo de calidad.</p>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49078892585">Lighthouse en rojo (PR #2)</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49078740868">Lighthouse en verde (main)</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/security/code-scanning">Code scanning</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/releases/tag/v0.6.0">v0.6.0</a>
+        </p>
+      </article>
+
+      <article class="leccion">
+        <h3><span class="num">13</span> Secrets y variables</h3>
+        <p>Se guardan en Settings → <em>Secrets and variables</em> → <em>Actions</em>, y los workflows los leen como
+          <code>${{ secrets.NOMBRE }}</code> y <code>${{ vars.NOMBRE }}</code>.</p>
+        <div class="tabla">
+        <table>
+          <thead><tr><th></th><th>Variable</th><th>Secret</th></tr></thead>
+          <tbody>
+            <tr><td>Para qué</td><td>Configuración que no es secreta</td><td>Contraseñas, tokens y claves</td></tr>
+            <tr><td>¿Se ve el valor?</td><td>Sí, en Settings y en los logs</td><td>Nunca: solo el nombre. En los logs sale <code>***</code></td></tr>
+            <tr><td>¿Puede ir en la web?</td><td>Sí (como el mensaje de abajo)</td><td>No: todo lo que va en la web es público</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p><strong>De repo frente a de environment:</strong> lo que es <em>de repo</em> lo ve cualquier job. Lo que es
+          <em>del environment</em> <code>github-pages</code> solo lo ve el job que despliega en él. En los logs de
+          <em>Desplegar a Pages</em>, el job <code>build</code> dice «SECRETO_ENTORNO_DEMO: NO disponible aquí ❌» y el job
+          <code>deploy</code> dice «disponible ✅». Un workflow reutilizable solo recibe los secrets si el que lo llama pone
+          <code>secrets: inherit</code>.</p>
+        <p class="nota">Mensaje que viene de la variable <code>MENSAJE_BIENVENIDA</code>:
+          <strong id="mensaje-variable"></strong></p>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/settings/secrets/actions">Settings → Secrets and variables</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/settings/environments">Environments</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/workflows/deploy.yml">Logs de Desplegar a Pages</a>
+        </p>
+      </article>
+    </section>
+
     <section id="glosario">
       <h2>Glosario</h2>
       <dl>
@@ -212,6 +315,19 @@
         <dt>Vista previa (preview)</dt><dd>Una copia del sitio con un cambio sin publicar, para verlo antes de aceptarlo.</dd>
         <dt>Dependabot</dt><dd>El robot de GitHub que avisa de dependencias con fallos y abre PRs para actualizarlas.</dd>
         <dt>Push protection</dt><dd>La barrera que bloquea un push si contiene algo que parece una contraseña o un token.</dd>
+        <dt>Cron / schedule</dt><dd>Un disparador por horario (<code>"17 6 * * *"</code> = cada día a las 06:17 UTC).</dd>
+        <dt>Matriz (matrix)</dt><dd>Ejecutar el mismo job varias veces en paralelo, cambiando un valor (aquí, la versión de Node).</dd>
+        <dt>fail-fast</dt><dd>Si está activado, un fallo en la matriz cancela el resto. Con <code>false</code> se ven todos los resultados.</dd>
+        <dt>Test</dt><dd>Código que comprueba que otro código hace lo que debe. Si falla, el check se pone en rojo.</dd>
+        <dt>Acción compuesta</dt><dd>Varios pasos empaquetados en un <code>action.yml</code> que se usan como uno solo.</dd>
+        <dt>Lighthouse</dt><dd>La herramienta de Chrome que puntúa una página de 0 a 100 en rendimiento, accesibilidad, etc.</dd>
+        <dt>Umbral</dt><dd>La nota mínima exigida. Si no se alcanza, el check falla.</dd>
+        <dt>Accesibilidad</dt><dd>Que cualquiera pueda usar la web, también con poca vista o con un lector de pantalla.</dd>
+        <dt>CodeQL / code scanning</dt><dd>El análisis de seguridad del código de GitHub. Sus alertas salen en Security → Code scanning.</dd>
+        <dt>Variable (vars)</dt><dd>Un valor de configuración no secreto guardado en GitHub y leído con <code>${{ vars.X }}</code>.</dd>
+        <dt>Secret</dt><dd>Un valor secreto guardado en GitHub. Nadie puede volver a verlo y en los logs sale como <code>***</code>.</dd>
+        <dt>Secret de environment</dt><dd>Un secret que solo ven los jobs que despliegan en ese environment.</dd>
+        <dt>secrets: inherit</dt><dd>Pasa los secrets del workflow que llama al workflow reutilizable.</dd>
       </dl>
     </section>
   </main>

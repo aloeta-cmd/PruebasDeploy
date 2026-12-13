@@ -23,3 +23,8 @@ document.querySelector('#estado').innerHTML =
   `Hoy es <strong>${estado.diaSemana} ${estado.fecha}</strong>, día ${estado.diasDeCurso} del curso. ` +
   `Esta página la generó <strong>${textoOrigen(estado.lanzadoPor)}</strong>. ` +
   `<a href="estado.json">estado.json</a>`
+
+// Lección 13: texto que viene de una VARIABLE de configuración de GitHub (vars.MENSAJE_BIENVENIDA),
+// incrustado al compilar. Nunca se hace esto con un SECRET: todo lo que va en la web es público.
+document.querySelector('#mensaje-variable').textContent =
+  import.meta.env.VITE_MENSAJE_BIENVENIDA || '(vacío: esta copia se compiló sin la variable)'

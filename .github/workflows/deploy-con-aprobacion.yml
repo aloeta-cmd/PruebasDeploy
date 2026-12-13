@@ -25,3 +25,4 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       ref: main
+    secrets: inherit       # Lección 13: el workflow reutilizado recibe los secrets

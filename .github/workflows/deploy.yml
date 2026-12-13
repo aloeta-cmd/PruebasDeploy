@@ -58,7 +58,26 @@ jobs:
       - name: Preparar Node.js (acción compuesta)
         uses: aloeta-cmd/PruebasDeploy/.github/actions/preparar-node@main
 
+      # Lección 13: ¿qué secrets y variables ve ESTE job? Nunca se imprime un secret:
+      # solo se comprueba si está definido.
+      - name: "Lección 13: secrets y variables disponibles en el job build"
+        env:
+          VAR_REPO: ${{ vars.MENSAJE_BIENVENIDA }}
+          VAR_ENTORNO: ${{ vars.NOMBRE_ENTORNO }}
+          SECRETO_REPO: ${{ secrets.SECRETO_DEMO }}
+          SECRETO_ENTORNO: ${{ secrets.SECRETO_ENTORNO_DEMO }}
+        run: |
+          disponible() { if [ -n "$1" ]; then echo "disponible ✅"; else echo "NO disponible aquí ❌"; fi; }
+          echo "Variable de repo  MENSAJE_BIENVENIDA:   ${VAR_REPO:-(vacía)}"
+          echo "Variable de entorno NOMBRE_ENTORNO:     ${VAR_ENTORNO:-(no disponible aquí)}"
+          echo "Secret de repo    SECRETO_DEMO:         $(disponible "$SECRETO_REPO")"
+          echo "Secret de entorno SECRETO_ENTORNO_DEMO: $(disponible "$SECRETO_ENTORNO")"
+
       - name: Compilar con Vite
+        env:
+          # Lección 13: una VARIABLE (no secreta) se puede incrustar en la web.
+          # Vite solo expone a la página las que empiezan por VITE_.
+          VITE_MENSAJE_BIENVENIDA: ${{ vars.MENSAJE_BIENVENIDA }}
         run: npm run build
 
       - name: Añadir build-info.txt y mostrar qué se va a publicar
@@ -83,6 +102,21 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Lección 13: ¿qué secrets y variables ve ESTE job? Nunca se imprime un secret:
+      # solo se comprueba si está definido.
+      - name: "Lección 13: secrets y variables disponibles en el job deploy (environment github-pages)"
+        env:
+          VAR_REPO: ${{ vars.MENSAJE_BIENVENIDA }}
+          VAR_ENTORNO: ${{ vars.NOMBRE_ENTORNO }}
+          SECRETO_REPO: ${{ secrets.SECRETO_DEMO }}
+          SECRETO_ENTORNO: ${{ secrets.SECRETO_ENTORNO_DEMO }}
+        run: |
+          disponible() { if [ -n "$1" ]; then echo "disponible ✅"; else echo "NO disponible aquí ❌"; fi; }
+          echo "Variable de repo  MENSAJE_BIENVENIDA:   ${VAR_REPO:-(vacía)}"
+          echo "Variable de entorno NOMBRE_ENTORNO:     ${VAR_ENTORNO:-(no disponible aquí)}"
+          echo "Secret de repo    SECRETO_DEMO:         $(disponible "$SECRETO_REPO")"
+          echo "Secret de entorno SECRETO_ENTORNO_DEMO: $(disponible "$SECRETO_ENTORNO")"
+
       - name: Publicar en GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

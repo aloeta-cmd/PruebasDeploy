@@ -7,13 +7,13 @@ button { font: inherit; padding: .3rem .8rem; cursor: pointer; }
 /* ===== Índice del curso (se añade al final para no chocar con el PR #1) ===== */
 :root {
   --fondo: #fafaf9; --superficie: #ffffff; --texto: #1f2328; --suave: #59636e;
-  --borde: #d1d9e0; --acento: #0969da; --aviso-fondo: #fff8c5; --aviso-borde: #d4a72c;
+  --borde: #d1d9e0; --acento: #0969da; --sobre-acento: #ffffff; --aviso-fondo: #fff8c5; --aviso-borde: #d4a72c;
   --codigo: #eff2f5;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --fondo: #0d1117; --superficie: #151b23; --texto: #e6edf3; --suave: #9198a1;
-    --borde: #3d444d; --acento: #4493f8; --aviso-fondo: #2e2a14; --aviso-borde: #9e6a03;
+    --borde: #3d444d; --acento: #4493f8; --sobre-acento: #0d1117; --aviso-fondo: #2e2a14; --aviso-borde: #9e6a03;
     --codigo: #262c36;
   }
 }
@@ -34,7 +34,7 @@ h2 { margin-top: 2.5rem; font-size: 1.4rem; }
 .leccion { background: var(--superficie); border: 1px solid var(--borde); border-radius: 8px; padding: .4rem 1.2rem 1rem; margin: 1rem 0; }
 .leccion h3 { display: flex; align-items: center; gap: .6rem; font-size: 1.1rem; }
 .num { flex: none; display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%;
-  background: var(--acento); color: #fff; font-size: .9rem; }
+  background: var(--acento); color: var(--sobre-acento); font-size: .9rem; }
 .extra .num { background: #1a7f37; }
 .clave { border-left: 3px solid var(--acento); padding-left: .8rem; }
 .nota { color: var(--suave); font-size: .95rem; }
