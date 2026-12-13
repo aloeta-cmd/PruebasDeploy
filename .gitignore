@@ -2,3 +2,6 @@
 node_modules/
 dist/
 .env
+dist-lhci/
+lhci-informes/
+.lighthouseci/

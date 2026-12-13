@@ -1,0 +1,41 @@
+# Lección 12: CodeQL, el análisis de seguridad del código de GitHub
+# (gratis en repos públicos). Busca fallos como inyecciones o XSS en el
+# JavaScript, y también malas prácticas en los propios workflows ("actions").
+# Los hallazgos aparecen en Security → Code scanning.
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * 1"   # además, cada lunes a las 04:23 UTC (hay reglas nuevas a menudo)
+
+permissions:
+  contents: read
+  security-events: write   # para subir los resultados a la pestaña Security
+  actions: read
+
+jobs:
+  analizar:
+    name: Analizar (${{ matrix.lenguaje }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lenguaje: [javascript-typescript, actions]
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Preparar CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.lenguaje }}
+          build-mode: none     # JavaScript y workflows no necesitan compilarse para analizarse
+
+      - name: Analizar y subir resultados
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.lenguaje }}"

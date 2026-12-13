@@ -1,0 +1,41 @@
+# Lección 12: CALIDAD automática con Lighthouse CI.
+# Mide la página compilada (rendimiento, accesibilidad…) y FALLA si baja del
+# umbral definido en lighthouserc.json. En un PR, eso bloquea el cambio en rojo.
+name: Calidad (Lighthouse)
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Preparar Node.js
+        uses: ./.github/actions/preparar-node
+
+      # Se compila con base "/" porque Lighthouse sirve dist-lhci/ en la raíz
+      # (la web real vive en /PruebasDeploy/).
+      - name: Compilar para medir
+        run: npx vite build --base / --outDir dist-lhci
+
+      # Chrome ya viene instalado en las máquinas ubuntu de GitHub.
+      - name: Medir con Lighthouse (3 pasadas) y comprobar umbrales
+        run: npx -y @lhci/cli@0.17.0 autorun
+
+      - name: Guardar los informes HTML de Lighthouse
+        if: always()          # también si falló: es justo cuando más interesa verlos
+        uses: actions/upload-artifact@v7
+        with:
+          name: informes-lighthouse
+          path: lhci-informes
+          retention-days: 7
