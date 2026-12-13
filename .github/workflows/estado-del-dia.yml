@@ -1,0 +1,22 @@
+# Lección 9: un workflow PROGRAMADO (cron). Una vez al día recompila y publica
+# el sitio, así "estado.json" y el recuadro "Hoy es…" se actualizan solos.
+name: Estado del día
+
+on:
+  schedule:
+    # Formato cron: minuto hora día-del-mes mes día-de-la-semana (hora UTC).
+    # "17 6 * * *" = todos los días a las 06:17 UTC. Se usa el minuto 17 y no
+    # el 0 porque a las horas en punto GitHub va saturado y retrasa los crons.
+    - cron: "17 6 * * *"
+  workflow_dispatch:      # también a mano, para probarlo sin esperar a mañana
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  # Reutiliza el workflow normal de despliegue (deploy.yml): no se repite nada.
+  regenerar:
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit      # Lección 13: pasa los secrets al workflow reutilizado

@@ -50,3 +50,4 @@ dd { margin: 0; color: var(--suave); }
 @media (max-width: 560px) { dl { grid-template-columns: 1fr; gap: .1rem; } dd { margin-bottom: .6rem; } }
 .pie { margin-top: 3rem; color: var(--suave); font-size: .9rem; border-top: 1px solid var(--borde); padding-top: 1rem; }
 button { background: var(--superficie); color: var(--texto); border: 1px solid var(--borde); border-radius: 6px; }
+.estado { font-size: .92rem; background: var(--superficie); border: 1px dashed var(--borde); border-radius: 8px; padding: .5rem .8rem; }
