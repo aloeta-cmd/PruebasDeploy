@@ -3,16 +3,224 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PruebasDeploy</title>
+  <title>Curso de despliegues</title>
 </head>
 <body>
-  <h1>Hola desde GitHub Pages 👋</h1>
-  <p><span class="badge">Lección 8</span> Vistas previas en Pull Requests</p>
-  <p>Este HTML es una <em>plantilla</em>. GitHub Actions ejecuta <code>npm run build</code>,
-     Vite compila <code>src/</code> y publica la carpeta <code>dist/</code>.</p>
-  <p id="saludo"></p>
-  <p id="info">Cargando…</p>
-  <p><button id="btn">Clics: 0</button> ← esto lo maneja el JavaScript compilado</p>
+  <header class="cabecera">
+    <p class="eyebrow">PruebasDeploy · curso práctico</p>
+    <h1>Cómo se despliega una web con GitHub</h1>
+    <p class="lead">Esta misma página es el proyecto del curso: cada lección la cambió, la compiló y la publicó.
+      Repasa cada paso aquí y ábrelo en GitHub para verlo de verdad.</p>
+    <p class="version-linea" id="info">Cargando versión…</p>
+    <nav class="saltos">
+      <a href="#lecciones">Lecciones</a>
+      <a href="#pendiente">Pendiente para ti</a>
+      <a href="#glosario">Glosario</a>
+      <a href="https://github.com/aloeta-cmd/PruebasDeploy">Repositorio</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="pendiente" class="aviso">
+      <h2>Pendiente para ti al volver</h2>
+      <ol>
+        <li><strong>Aprobar un despliegue (lección 7).</strong> Hay una ejecución en pausa esperando tu aprobación.
+          Ábrela, pulsa <em>Review deployments</em>, marca <code>aprobacion</code> y pulsa <em>Approve and deploy</em>.
+          Verás cómo continúa sola y publica.
+          <br><a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077687344">Ir a la ejecución en espera</a></li>
+        <li><strong>Mirar el Pull Request de demostración (lección 8)</strong>, su check verde y su vista previa descargable.
+          Después puedes cerrarlo sin fusionar.
+          <br><a href="https://github.com/aloeta-cmd/PruebasDeploy/pull/1">Ir al PR #1</a></li>
+      </ol>
+    </section>
+
+    <section id="lecciones">
+      <h2>Lecciones</h2>
+
+      <article class="leccion">
+        <h3><span class="num">1</span> Despliegue simple desde una rama</h3>
+        <p>GitHub Pages puede tomar los archivos de una rama (aquí <code>main</code>) y servirlos como web,
+          tal cual, sin compilar nada. Subimos un <code>index.html</code> y GitHub lo publicó en
+          <code>aloeta-cmd.github.io/PruebasDeploy</code>.</p>
+        <p class="clave"><strong>Lo importante:</strong> aunque elegimos «desde una rama», por dentro GitHub ejecutó
+          un workflow automático llamado <em>pages build and deployment</em>.</p>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49071844834">Ese primer despliegue</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/settings/pages">Settings → Pages</a>
+        </p>
+      </article>
+
+      <article class="leccion">
+        <h3><span class="num">2</span> Nuestro propio workflow de GitHub Actions</h3>
+        <p>Escribimos <code>.github/workflows/deploy.yml</code>. Dice <em>cuándo</em> se ejecuta (en cada push a
+          <code>main</code> o a mano) y <em>qué</em> hace, en dos jobs:</p>
+        <ul>
+          <li><code>build</code>: prepara la web y la empaqueta como <strong>artefacto</strong>.</li>
+          <li><code>deploy</code>: solo empieza si <code>build</code> salió bien, y publica ese artefacto.</li>
+        </ul>
+        <p>En Settings → Pages cambiamos el origen a <em>GitHub Actions</em>. El build crea además
+          <a href="build-info.txt"><code>build-info.txt</code></a>, un archivo que no existe en el repo.</p>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49073327219">Primera ejecución propia</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/.github/workflows/deploy.yml">deploy.yml</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/deployments">Deployments</a>
+        </p>
+      </article>
+
+      <article class="leccion extra">
+        <h3><span class="num">+</span> Mini lección: seguridad con Dependabot</h3>
+        <p><code>.github/dependabot.yml</code> revisa cada lunes si hay versiones nuevas de las acciones y de los
+          paquetes de npm, y abre <strong>un solo Pull Request</strong> agrupado para actualizarlas.</p>
+        <p><strong>Push protection:</strong> si intentas subir una clave o un token real, GitHub <em>rechaza el push</em>
+          y te dice el archivo y la línea, antes de que el secreto llegue al repo.</p>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/security">Pestaña Security</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/network/updates">Revisiones de Dependabot</a>
+        </p>
+      </article>
+
+      <article class="leccion">
+        <h3><span class="num">3</span> Sitio con build (Vite)</h3>
+        <p>Ahora el código fuente (<code>src/</code>) se <strong>compila</strong>. En Actions se instala Node.js,
+          <code>npm ci</code> instala exactamente lo de <code>package-lock.json</code>, <code>npm run build</code>
+          genera <code>dist/</code> y eso es lo que se publica.</p>
+        <p>Los archivos compilados llevan un <em>hash</em> en el nombre (por ejemplo <code>index-9kfw6OOj.css</code>):
+          si cambia el contenido, cambia el nombre, y el navegador nunca usa una copia vieja.</p>
+        <p><button id="btn">Clics: 0</button> ← este botón lo maneja el JavaScript compilado.</p>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49074836347">Primer build con Vite</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/vite.config.js">vite.config.js</a>
+        </p>
+      </article>
+
+      <article class="leccion">
+        <h3><span class="num">4</span> Versiones: tags, Releases y version.json</h3>
+        <p>Un <strong>tag</strong> como <code>v0.1.0</code> es una etiqueta fija sobre un commit. Al compilar,
+          <code>git describe --tags</code> lee el tag y la versión aparece arriba en esta página y en
+          <a href="version.json"><code>version.json</code></a>, junto con el commit corto y la fecha UTC.</p>
+        <p>Para que Actions vea los tags hubo que pedir el historial completo (<code>fetch-depth: 0</code>).
+          Cada versión tiene su <strong>Release</strong>: una página con notas sobre qué cambió.</p>
+        <p class="clave"><strong>Semver:</strong> MAYOR.MENOR.PARCHE. Sube el PARCHE si arreglas algo, el MENOR si
+          añades algo compatible y el MAYOR si rompes algo.</p>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/releases">Todas las Releases</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/tags">Tags</a>
+        </p>
+      </article>
+
+      <article class="leccion">
+        <h3><span class="num">5</span> Rollback: volver a una versión anterior</h3>
+        <p>Publicamos <code>v0.2.0</code> (insignia azul) y luego hicimos como que fallaba. Dos maneras de volver atrás:</p>
+        <ol>
+          <li><strong>Desplegar un tag:</strong> en Actions → <em>Desplegar a Pages</em> → <em>Run workflow</em>,
+            con <code>ref = v0.1.0</code>. La web volvió a v0.1.0 sin tocar <code>main</code>.</li>
+          <li><strong>Re-run:</strong> repetir una ejecución vieja vuelve a publicar exactamente ese commit.
+            Así regresamos a v0.2.0.</li>
+        </ol>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077238895">Rollback a v0.1.0</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077156534">Re-run de v0.2.0 (intento 2)</a>
+        </p>
+      </article>
+
+      <article class="leccion">
+        <h3><span class="num">6</span> Fallos a propósito</h3>
+        <p>Subimos a <code>main</code> un código que importaba <code>src/saludo.js</code>, un archivo que no existía.
+          El job <code>build</code> se puso en <strong>rojo</strong> en el paso «Compilar con Vite», y el job
+          <code>deploy</code> quedó <em>omitido</em>.</p>
+        <p class="clave"><strong>Lo importante:</strong> la web siguió funcionando con la versión anterior.
+          Un build roto nunca llega a publicarse. Lo arreglamos creando el archivo y publicamos <code>v0.2.1</code>.</p>
+        <p class="nota">Mensaje que hoy sale de <code>src/saludo.js</code>: <span id="saludo"></span></p>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077424886">Build roto (rojo)</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077494416">Arreglo (verde)</a>
+        </p>
+      </article>
+
+      <article class="leccion">
+        <h3><span class="num">7</span> Entornos y protecciones</h3>
+        <p>Un <strong>environment</strong> es un destino de despliegue con reglas propias.</p>
+        <ul>
+          <li><code>github-pages</code> solo acepta despliegues desde <code>main</code>. Lo probamos desde otra rama
+            y fue <strong>rechazado</strong>.</li>
+          <li><code>aprobacion</code> tiene un <strong>revisor obligatorio</strong> (tú). El workflow
+            <em>Desplegar con aprobación</em> se queda en pausa hasta que alguien lo aprueba, y después reutiliza
+            <code>deploy.yml</code> para publicar.</li>
+        </ul>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077651668">Rama rechazada</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077687344">Esperando tu aprobación</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/settings/environments">Settings → Environments</a>
+        </p>
+      </article>
+
+      <article class="leccion">
+        <h3><span class="num">8</span> Vistas previas en Pull Requests (y Cloudflare Pages)</h3>
+        <p>En cada Pull Request, el workflow <em>Vista previa de PR</em> compila el cambio con permisos de solo lectura
+          y guarda <code>dist/</code> como artefacto descargable. Si el build falla, el PR se pone en rojo
+          <strong>antes</strong> de llegar a <code>main</code>.</p>
+        <div class="tabla">
+        <table>
+          <thead><tr><th></th><th>GitHub Pages</th><th>Cloudflare Pages</th></tr></thead>
+          <tbody>
+            <tr><td>Sitios por repo</td><td>Uno</td><td>Uno, más uno por rama o PR</td></tr>
+            <tr><td>Vista previa de un PR</td><td>Artefacto para descargar</td><td>Una URL propia y automática</td></tr>
+            <tr><td>Dónde se compila</td><td>GitHub Actions (tú lo controlas)</td><td>Los servidores de Cloudflare, o tu Actions</td></tr>
+            <tr><td>Rollback</td><td>Re-run o despliegue de un tag</td><td>Un botón en el panel</td></tr>
+            <tr><td>Necesita</td><td>Solo GitHub (repo público si es gratis)</td><td>Una cuenta de Cloudflare y conectar el repo</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/pull/1">PR #1 de demostración</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/actions/runs/49077774376">Su check y su artefacto</a>
+        </p>
+      </article>
+    </section>
+
+    <section id="glosario">
+      <h2>Glosario</h2>
+      <dl>
+        <dt>Despliegue (deploy)</dt><dd>Publicar una versión del sitio para que la vea la gente.</dd>
+        <dt>GitHub Pages</dt><dd>El servicio de GitHub que aloja webs estáticas gratis desde un repo.</dd>
+        <dt>GitHub Actions</dt><dd>El sistema de GitHub que ejecuta tareas automáticas en sus servidores.</dd>
+        <dt>Workflow</dt><dd>Un archivo YAML en <code>.github/workflows/</code> que dice cuándo y qué ejecutar.</dd>
+        <dt>Disparador (trigger)</dt><dd>Lo que pone en marcha un workflow: <code>push</code>, <code>pull_request</code>, <code>workflow_dispatch</code>…</dd>
+        <dt>workflow_dispatch</dt><dd>Permite lanzar un workflow a mano con el botón <em>Run workflow</em>, con campos opcionales.</dd>
+        <dt>Workflow reutilizable</dt><dd>Un workflow con <code>workflow_call</code> que otros workflows pueden llamar, como una función.</dd>
+        <dt>Job</dt><dd>Un bloque de trabajo dentro de un workflow que corre en su propia máquina. Con <code>needs</code> espera a otro.</dd>
+        <dt>Step (paso)</dt><dd>Cada instrucción de un job: un comando (<code>run</code>) o una acción ya hecha (<code>uses</code>).</dd>
+        <dt>Runner</dt><dd>La máquina temporal (aquí Ubuntu) donde se ejecuta un job. Se borra al terminar.</dd>
+        <dt>Logs</dt><dd>El registro de lo que imprimió cada paso. Es lo primero que hay que mirar cuando algo sale en rojo.</dd>
+        <dt>Artefacto</dt><dd>Un paquete de archivos que guarda una ejecución, para pasarlo al siguiente job o descargarlo.</dd>
+        <dt>Build (compilación)</dt><dd>Transformar el código fuente en los archivos finales que se publican (aquí, <code>dist/</code>).</dd>
+        <dt>Hash en el nombre</dt><dd>Un código en el nombre del archivo que cambia si cambia el contenido, para que el navegador no use una copia vieja.</dd>
+        <dt>npm ci</dt><dd>Instala exactamente las versiones de <code>package-lock.json</code>: el mismo resultado en todas partes.</dd>
+        <dt>Environment</dt><dd>Un destino de despliegue con reglas: ramas permitidas, revisores obligatorios, esperas…</dd>
+        <dt>Deployment</dt><dd>El registro de cada publicación en un environment. Se ven en la sección <em>Deployments</em> del repo.</dd>
+        <dt>Concurrency</dt><dd>Hace que dos despliegues no corran a la vez: el segundo espera al primero.</dd>
+        <dt>Permisos (token)</dt><dd>Lo que puede hacer el workflow (<code>pages: write</code>…). Cuantos menos, más seguro.</dd>
+        <dt>Commit</dt><dd>Una «foto» guardada del código, con un identificador como <code>18387b8</code>.</dd>
+        <dt>Tag</dt><dd>Una etiqueta con nombre (<code>v0.1.0</code>) pegada a un commit concreto. No se mueve.</dd>
+        <dt>Semver</dt><dd>Versiones MAYOR.MENOR.PARCHE. Cada número indica qué tipo de cambio hubo.</dd>
+        <dt>Release</dt><dd>La página de GitHub de una versión (un tag), con notas sobre qué cambió.</dd>
+        <dt>Rollback</dt><dd>Volver a publicar una versión anterior cuando la nueva da problemas.</dd>
+        <dt>Re-run</dt><dd>Repetir una ejecución vieja. Usa el mismo commit que la primera vez.</dd>
+        <dt>Pull Request (PR)</dt><dd>Una propuesta de cambio desde otra rama, para revisarla antes de fusionarla en <code>main</code>.</dd>
+        <dt>Check</dt><dd>El resultado (verde o rojo) de un workflow que se muestra en un PR o en un commit.</dd>
+        <dt>Vista previa (preview)</dt><dd>Una copia del sitio con un cambio sin publicar, para verlo antes de aceptarlo.</dd>
+        <dt>Dependabot</dt><dd>El robot de GitHub que avisa de dependencias con fallos y abre PRs para actualizarlas.</dd>
+        <dt>Push protection</dt><dd>La barrera que bloquea un push si contiene algo que parece una contraseña o un token.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Hecho paso a paso con GitHub Pages + GitHub Actions ·
+      <a href="https://github.com/aloeta-cmd/PruebasDeploy">código</a> ·
+      <a href="version.json">version.json</a> · <a href="build-info.txt">build-info.txt</a></p>
+  </footer>
+
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
