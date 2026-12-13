@@ -16,7 +16,13 @@ permissions:
   id-token: write
 
 jobs:
-  # Reutiliza el workflow normal de despliegue (deploy.yml): no se repite nada.
+  # v0.9.0: usa la plantilla PÚBLICA pages.yml@v1, igual que lo haría cualquier
+  # otro repo. Así, cada día se pone a prueba la plantilla versionada.
   regenerar:
-    uses: ./.github/workflows/deploy.yml
-    secrets: inherit      # Lección 13: pasa los secrets al workflow reutilizado
+    uses: aloeta-cmd/PruebasDeploy/.github/workflows/pages.yml@v1
+    with:
+      node-version: "26"
+      historial-completo: true    # para que "git describe" vea los tags (versión en la web)
+      comando-build: >-
+        VITE_MENSAJE_BIENVENIDA="${{ vars.MENSAJE_BIENVENIDA }}" npm run build &&
+        echo "commit=${GITHUB_SHA::7} fecha=$(date -u +%Y-%m-%dT%H:%M:%SZ) run=$GITHUB_RUN_NUMBER" > dist/build-info.txt

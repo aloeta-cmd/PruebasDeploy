@@ -1,0 +1,77 @@
+# Workflow REUTILIZABLE y VERSIONADO (v1): compila y publica en GitHub Pages.
+# Uso desde cualquier repo (archivo .github/workflows/pages.yml del otro repo):
+#
+#   on: { push: { branches: [main] } }
+#   permissions: { contents: read, pages: write, id-token: write }
+#   jobs:
+#     pages:
+#       uses: aloeta-cmd/PruebasDeploy/.github/workflows/pages.yml@v1
+#
+# Requisito en el otro repo: Settings → Pages → Source = "GitHub Actions".
+name: Pages (reutilizable)
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Versión de Node.js.
+        type: string
+        default: "lts/*"
+      comando-build:
+        description: Comando que compila el sitio.
+        type: string
+        default: "npm run build"
+      carpeta:
+        description: Carpeta con el sitio compilado.
+        type: string
+        default: "dist"
+      ref:
+        description: Tag, rama o commit a publicar (vacío = el del evento). Sirve para rollback.
+        type: string
+        default: ""
+      historial-completo:
+        description: Descargar todo el historial y los tags (necesario para "git describe").
+        type: boolean
+        default: false
+    outputs:
+      url:
+        description: URL del sitio publicado.
+        value: ${{ jobs.deploy.outputs.url }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: ${{ inputs.historial-completo && '0' || '1' }}
+
+      - name: Compilar y empaquetar
+        uses: aloeta-cmd/PruebasDeploy/.github/actions/despliegue-pages@v1
+        with:
+          node-version: ${{ inputs.node-version }}
+          comando-build: ${{ inputs.comando-build }}
+          carpeta: ${{ inputs.carpeta }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    outputs:
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: publicar
+        uses: actions/deploy-pages@v5

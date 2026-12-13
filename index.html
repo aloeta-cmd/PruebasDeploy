@@ -320,6 +320,32 @@
           <a href="https://github.com/aloeta-cmd/PruebasDeploy/releases/tag/v0.8.0">v0.8.0</a>
         </p>
       </article>
+      <article class="leccion" id="leccion-15">
+        <h3><span class="num">15</span> Escalar: plantillas versionadas para otros repos</h3>
+        <p>Todo el pipeline del curso está ahora en <strong>piezas públicas</strong> que cualquier otro repo puede usar
+          por su dirección, sin copiar nada:</p>
+        <ul>
+          <li><code>pages.yml@v1</code>: workflow reutilizable que compila y publica en Pages.</li>
+          <li><code>pruebas-node.yml@v1</code>: la matriz de tests, con las versiones que elijas.</li>
+          <li><code>despliegue-pages@v1</code>: acción compuesta que hace solo el build, para meterla en tu propio job.</li>
+        </ul>
+        <p><strong>Desplegar otro repo en Pages, en 5 líneas</strong> (archivo <code>.github/workflows/pages.yml</code> del otro repo):</p>
+        <pre><code>on: { push: { branches: [main] } }
+permissions: { contents: read, pages: write, id-token: write }
+jobs:
+  pages:
+    uses: aloeta-cmd/PruebasDeploy/.github/workflows/pages.yml@v1</code></pre>
+        <p class="clave"><strong>¿Qué es <code>@v1</code>?</strong> Una etiqueta <em>móvil</em> de versión mayor: apunta a la
+          última versión compatible y se mueve con cada mejora. Si algún día un cambio rompe la forma de usarlas, sale
+          <code>v2</code> y quien use <code>v1</code> no nota nada. El curso usa sus propias piezas: el despliegue normal y el
+          cron diario las ponen a prueba cada día.</p>
+        <p class="enlaces">
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy#piezas-reutilizables-v1">README: cómo usarlas</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/.github/workflows/pages.yml">pages.yml</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/blob/main/.github/actions/despliegue-pages/action.yml">despliegue-pages</a>
+          <a href="https://github.com/aloeta-cmd/PruebasDeploy/releases/tag/v0.9.0">v0.9.0</a>
+        </p>
+      </article>
     </section>
 
     <section id="glosario">
@@ -374,6 +400,9 @@
         <dt>Service worker</dt><dd>Un script que el navegador instala aparte y que decide si cada petición se responde desde la red o desde la caché.</dd>
         <dt>Cache Storage</dt><dd>El almacén del navegador donde el service worker guarda copias de archivos, en cachés con nombre.</dd>
         <dt>Red primero / caché primero</dt><dd>Dos estrategias: pedir a internet y usar la copia solo sin conexión, o usar la copia y pedir a internet solo si falta.</dd>
+        <dt>Versión mayor (v1)</dt><dd>Una etiqueta que se mueve a la última versión compatible. Un cambio que rompe algo pasa a v2.</dd>
+        <dt>Entradas (inputs)</dt><dd>Los parámetros que acepta un workflow reutilizable o una acción (<code>with:</code>), con valor por defecto.</dd>
+        <dt>Dogfooding</dt><dd>Usar tus propias herramientas: el curso se despliega con las mismas plantillas que ofrece a otros.</dd>
         <dt>Caché versionada</dt><dd>Una caché cuyo nombre incluye la versión. Al llegar una versión nueva, las de nombre viejo se borran.</dd>
       </dl>
     </section>

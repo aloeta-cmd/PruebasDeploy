@@ -14,7 +14,8 @@ function git(args, porDefecto) {
 // Lección 4: datos de versión calculados EN EL MOMENTO DE COMPILAR.
 const info = {
   // "v0.1.0" si el commit tiene ese tag; "v0.1.0-2-gabc1234" si hay 2 commits después.
-  version: git('describe --tags --always', 'sin-version'),
+  // --match: solo tags semver completos (v0.9.0), no los "mayores" móviles como v1 (v0.9.0).
+  version: git('describe --tags --always --match "v[0-9]*.[0-9]*.[0-9]*"', 'sin-version'),
   commit: git('rev-parse --short HEAD', 'desconocido'),
   fecha: new Date().toISOString(), // UTC
 }

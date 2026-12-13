@@ -62,3 +62,7 @@ button { background: var(--superficie); color: var(--texto); border: 1px solid v
 }
 .aviso-version button { background: var(--fondo); color: var(--texto); border: 0; font-weight: 600; }
 .aviso-version #btn-cerrar-aviso { background: transparent; color: var(--fondo); font-weight: 400; padding: .3rem .5rem; }
+
+/* v0.9.0: bloques de código */
+pre { background: var(--codigo); border: 1px solid var(--borde); border-radius: 8px; padding: .8rem 1rem; overflow-x: auto; font-size: .85rem; line-height: 1.45; }
+pre code { background: none; padding: 0; }

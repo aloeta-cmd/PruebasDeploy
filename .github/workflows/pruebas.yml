@@ -1,6 +1,5 @@
-# Lección 10: MATRIZ de builds. El mismo job se ejecuta EN PARALELO una vez
-# por cada versión de Node. Cada combinación aparece como un check separado:
-# "Pruebas / Node 22", "Pruebas / Node 24", "Pruebas / Node 26".
+# Lección 10 → v0.9.0: la matriz ahora es una pieza reutilizable (pruebas-node.yml).
+# Este workflow solo dice CUÁNDO; el QUÉ está en la plantilla.
 name: Pruebas
 
 on:
@@ -14,27 +13,6 @@ permissions:
 
 jobs:
   pruebas:
-    name: Node ${{ matrix.node }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false      # si falla una versión, las demás siguen (para ver TODAS)
-      matrix:
-        node: [22, 24, 26]
-    steps:
-      - name: Descargar el código
-        uses: actions/checkout@v7
-
-      # Lección 11: la acción compuesta de este mismo repo.
-      - name: Preparar Node.js ${{ matrix.node }}
-        uses: ./.github/actions/preparar-node
-        with:
-          node-version: ${{ matrix.node }}
-
-      - name: Versión de Node en uso
-        run: node --version
-
-      - name: Ejecutar los tests (node --test)
-        run: npm test
-
-      - name: Compilar con Vite
-        run: npm run build
+    uses: ./.github/workflows/pruebas-node.yml
+    with:
+      versiones: '["22", "24", "26"]'

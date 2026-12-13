@@ -33,6 +33,11 @@ jobs:
   # JOB 1: preparar la web y empaquetarla como artefacto.
   build:
     runs-on: ubuntu-latest
+    env:
+      # Lección 13: una VARIABLE (no secreta) se puede incrustar en la web.
+      # Vite solo expone a la página las que empiezan por VITE_. Al estar a nivel
+      # de job, también la ven los pasos de la acción compuesta.
+      VITE_MENSAJE_BIENVENIDA: ${{ vars.MENSAJE_BIENVENIDA }}
     steps:
       - name: Descargar el código del repo
         uses: actions/checkout@v7
@@ -47,16 +52,9 @@ jobs:
         run: |
           echo "Commit:  $GITHUB_SHA"
           echo "Rama:    $GITHUB_REF_NAME"
-          echo "Código publicado: ${REF_PEDIDO:-el commit del push} -> $(git describe --tags --always)"
+          echo "Código publicado: ${REF_PEDIDO:-el commit del push} -> $(git describe --tags --always --match "v[0-9]*.[0-9]*.[0-9]*")"
           echo "Lanzado por: $GITHUB_EVENT_NAME (usuario $GITHUB_ACTOR)"
           echo "Fecha UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-
-      # Lección 3 → Lección 11: instalar Node.js + npm ci con nuestra acción compuesta.
-      # OJO: aquí NO se usa la ruta local (./.github/actions/...) porque en un rollback
-      # se descarga código viejo (p. ej. v0.1.0) que aún no tenía esa carpeta.
-      # Con "repo/ruta@main" GitHub la toma siempre de main, sin importar el checkout.
-      - name: Preparar Node.js (acción compuesta)
-        uses: aloeta-cmd/PruebasDeploy/.github/actions/preparar-node@main
 
       # Lección 13: ¿qué secrets y variables ve ESTE job? Nunca se imprime un secret:
       # solo se comprueba si está definido.
@@ -73,26 +71,17 @@ jobs:
           echo "Secret de repo    SECRETO_DEMO:         $(disponible "$SECRETO_REPO")"
           echo "Secret de entorno SECRETO_ENTORNO_DEMO: $(disponible "$SECRETO_ENTORNO")"
 
-      - name: Compilar con Vite
-        env:
-          # Lección 13: una VARIABLE (no secreta) se puede incrustar en la web.
-          # Vite solo expone a la página las que empiezan por VITE_.
-          VITE_MENSAJE_BIENVENIDA: ${{ vars.MENSAJE_BIENVENIDA }}
-        run: npm run build
-
-      - name: Añadir build-info.txt y mostrar qué se va a publicar
-        run: |
-          # Un archivo generado DURANTE el build: no existe en el repo.
-          echo "commit=${GITHUB_SHA::7} fecha=$(date -u +%Y-%m-%dT%H:%M:%SZ) run=$GITHUB_RUN_NUMBER" > dist/build-info.txt
-          ls -laR dist
-
-      - name: Configurar Pages
-        uses: actions/configure-pages@v6
-
-      - name: Subir dist/ como artefacto
-        uses: actions/upload-pages-artifact@v5
+      # v0.9.0: instalar, compilar y empaquetar con la acción PÚBLICA y VERSIONADA (@v1),
+      # la misma que pueden usar otros repos. No depende del código descargado, así
+      # que el rollback a tags viejos (lección 5) sigue funcionando.
+      - name: Compilar y empaquetar (acción despliegue-pages@v1)
+        uses: aloeta-cmd/PruebasDeploy/.github/actions/despliegue-pages@v1
         with:
-          path: dist
+          node-version: "26"
+          # build-info.txt: un archivo generado DURANTE el build (lección 2).
+          comando-build: >-
+            npm run build &&
+            echo "commit=${GITHUB_SHA::7} fecha=$(date -u +%Y-%m-%dT%H:%M:%SZ) run=$GITHUB_RUN_NUMBER" > dist/build-info.txt
 
   # JOB 2: publicar el artefacto. Solo empieza si "build" salió bien.
   deploy:

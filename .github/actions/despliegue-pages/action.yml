@@ -1,0 +1,61 @@
+# Acción compuesta PÚBLICA y VERSIONADA (v1): prepara una web para GitHub Pages.
+# Instala Node, instala dependencias, compila y sube la carpeta como artefacto de Pages.
+# Uso desde cualquier repo (después de actions/checkout):
+#   - uses: aloeta-cmd/PruebasDeploy/.github/actions/despliegue-pages@v1
+#     with:
+#       comando-build: npm run build
+#       carpeta: dist
+name: Despliegue a Pages (build)
+description: Instala Node.js, compila el sitio y lo sube como artefacto listo para actions/deploy-pages.
+
+inputs:
+  node-version:
+    description: Versión de Node.js ("lts/*" = la LTS más reciente).
+    required: false
+    default: "lts/*"
+  cache:
+    description: Gestor para la caché de dependencias (npm, pnpm, yarn) o "" para no usar caché.
+    required: false
+    default: "npm"
+  comando-instalar:
+    description: Comando para instalar dependencias.
+    required: false
+    default: "npm ci"
+  comando-build:
+    description: Comando que compila el sitio.
+    required: false
+    default: "npm run build"
+  carpeta:
+    description: Carpeta con el sitio compilado que se publicará.
+    required: false
+    default: "dist"
+
+runs:
+  using: composite
+  steps:
+    - name: Instalar Node.js ${{ inputs.node-version }}
+      uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: ${{ inputs.cache }}
+
+    # Los comandos llegan por variables de entorno (nunca pegados en el script).
+    - name: Instalar dependencias
+      shell: bash
+      env:
+        COMANDO: ${{ inputs.comando-instalar }}
+      run: bash -c "$COMANDO"
+
+    - name: Compilar
+      shell: bash
+      env:
+        COMANDO: ${{ inputs.comando-build }}
+      run: bash -c "$COMANDO"
+
+    - name: Configurar Pages
+      uses: actions/configure-pages@v6
+
+    - name: Subir la carpeta como artefacto de Pages
+      uses: actions/upload-pages-artifact@v5
+      with:
+        path: ${{ inputs.carpeta }}

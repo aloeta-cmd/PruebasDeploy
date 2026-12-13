@@ -1,0 +1,58 @@
+# Workflow REUTILIZABLE y VERSIONADO (v1): tests y build en varias versiones de Node a la vez.
+# Uso desde cualquier repo:
+#   jobs:
+#     pruebas:
+#       uses: aloeta-cmd/PruebasDeploy/.github/workflows/pruebas-node.yml@v1
+#       with:
+#         versiones: '["22", "24", "26"]'
+name: Pruebas en Node (reutilizable)
+
+on:
+  workflow_call:
+    inputs:
+      versiones:
+        description: Lista JSON de versiones de Node.js.
+        type: string
+        default: '["22", "24", "26"]'
+      comando-test:
+        description: Comando de tests (vacío = no hay tests).
+        type: string
+        default: "npm test"
+      comando-build:
+        description: Comando de build (vacío = no compilar).
+        type: string
+        default: "npm run build"
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ${{ fromJSON(inputs.versiones) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Instalar Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Tests
+        if: inputs.comando-test != ''
+        env:
+          COMANDO: ${{ inputs.comando-test }}
+        run: bash -c "$COMANDO"
+
+      - name: Build
+        if: inputs.comando-build != ''
+        env:
+          COMANDO: ${{ inputs.comando-build }}
+        run: bash -c "$COMANDO"
