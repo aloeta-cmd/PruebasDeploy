@@ -10,6 +10,6 @@
     "test": "node --test \"test/*.test.js\""
   },
   "devDependencies": {
-    "vite": "^8.4.2"
+    "vite": "^8.4.4"
   }
 }
